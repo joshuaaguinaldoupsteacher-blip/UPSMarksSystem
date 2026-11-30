@@ -894,7 +894,8 @@ function specializedContribution(student,setup,category,weight){
  return (category==='EX'?examPercent:100*earned/possible)*weight/100;
 }
 function appendStudentIdentity(cell,name,schoolId,esis){
- cell.append(node('strong',name||'(Unnamed)'),node('div',schoolId||'No school ID','mini'));
+ cell.append(node('strong',name||'(Unnamed)'),node('div','School ID: 9347','mini'));
+ if(schoolId)cell.append(node('div','Student ID: '+schoolId,'mini'));
  if(esis)cell.append(node('div','eSIS No. '+esis,'mini'));
 }
 async function loadSpecialRecord(){
