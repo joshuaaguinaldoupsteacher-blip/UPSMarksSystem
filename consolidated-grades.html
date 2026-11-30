@@ -84,10 +84,15 @@ function buildStudentCard(report, schoolLogo) {
  const finalAverage = allTerms(averages)
   ? mean(subjects.map(subject => Math.round(mean(report.periods.map(period => subject.marks.get(period)))))).toFixed(2)
   : '';
- const observedRows = observedValues.map(([name, statements]) => statements.map((statement, index) =>
-  '<tr>' + (index ? '' : '<th rowspan="' + statements.length + '">' + htmlText(name) + '</th>') +
-  '<td>' + htmlText(statement) + '</td>' + '<td></td>'.repeat(labels.length) + '</tr>'
- ).join('')).join('');
+ let statementIndex = 0;
+ const observedRows = observedValues.map(([name, statements]) => statements.map((statement, index) => {
+  const ratingIndex = statementIndex++;
+  const ratings = report.periods.map(period =>
+   '<td>' + htmlText(report.observedValues?.[period]?.[ratingIndex] ?? '') + '</td>'
+  ).join('');
+  const group = index ? '' : '<th rowspan="' + statements.length + '">' + htmlText(name) + '</th>';
+  return '<tr>' + group + '<td>' + htmlText(statement) + '</td>' + ratings + '</tr>';
+ }).join('')).join('');
  const signatures = '<div class="signatures"><span>Teacher / Adviser</span><span>School Principal</span></div>';
  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <title>UPS Student Report Card</title><style>
