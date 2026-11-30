@@ -393,6 +393,14 @@ body.login-mode .login-card{max-width:none;width:100%;margin:0!important;min-hei
  #recordPanel #table input.excel-score-cell,
  #specialRecords #specialTable input.excel-score-cell{outline:0!important;box-shadow:none!important}
 }
+#valuesDialog{width:min(760px,calc(100% - 24px));max-height:90vh;border:1px solid #cbb8df;border-radius:14px;padding:20px;color:inherit}
+#valuesDialog::backdrop{background:#21142d99}
+#valuesDialog h2{margin-top:0}#valuesDialog fieldset{min-width:0;border:1px solid #d9cbe6;border-radius:8px;margin:10px 0;padding:10px}
+#valuesRatings label{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,auto);align-items:center;gap:12px;margin:8px 0}
+#valuesDialog .values-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+#valuesDialog .values-controls label{display:grid;gap:4px}
+@media(max-width:540px){#valuesRatings label{grid-template-columns:1fr}}
+@media print{#adviserNavigation,#valuesDialog{display:none!important}}
 </style></head><body class="login-mode"><div class="wrap">
 <header><div class="ups-header-brand"><img class="ups-header-logo" src="data:image/png;base64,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" alt="Universal Philippine School logo"><div><h1>UPS Marks System</h1><p class="sub">Universal Philippine School · Al Ain</p><p class="sub">School Marks and Class Records</p></div></div><span class="pill">DEVELOPMENT TESTING · SECURE SAVE FUNCTIONS AVAILABLE</span></header>
 
@@ -428,7 +436,18 @@ body.login-mode .login-card{max-width:none;width:100%;margin:0!important;min-hei
     </div>
   </div>
 </section>
-<section id="managementMenu" class="panel hidden"><h2>System Management</h2><p class="hint">Authorized administrator tools use your existing secure session.</p><div class="buttons" style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="management-button" data-manage="grade-approvals.html">Grade Submission Review</button><button type="button" class="management-button" data-manage="teacher-accounts.html" id="manageTeachersLink" style="display:none">Teacher Accounts</button><button type="button" class="management-button" data-manage="behaviour-completion.html">Behaviour Completion Report</button><button type="button" class="management-button" data-manage="consolidated-grades.html">Consolidated Grades</button><button type="button" class="secondary" id="showClassRecords" style="display:none">Back to Class Records</button></div></section><section id="embeddedManagement" class="panel hidden" aria-label="System management workspace"><div class="toolbar"><h2 id="embeddedManagementTitle">Management Workspace</h2><button id="closeManagement" type="button" class="secondary">Back to Class Records</button></div><p class="hint">You are using the same authenticated school account. Changes in management tools are saved to Supabase.</p><iframe id="managementFrame" title="UPS System Management" loading="lazy" referrerpolicy="same-origin" style="display:block;border:1px solid #e3d8ed;border-radius:12px;width:100%;height:75vh;min-height:650px;background:#fff"></iframe></section><section class="panel hidden" id="dashboard"><div class="toolbar"><h2>Class Record Setup</h2><button class="secondary" id="logout">Sign out</button></div><div class="layout"><div class="field"><label for="offering">Authorized class / subject</label><select id="offering"></select></div><div class="field"><label for="term">Grading period</label><select id="term"></select></div><div class="field" style="display:none"><label for="scheme">Assessment weights</label><input id="scheme" disabled></div><div class="field"><label for="search">Find student</label><input id="search" placeholder="Search roster by name or student ID"></div></div><div id="mapeChooser" class="buttons hidden" style="align-items:center"><label for="mapePart" style="margin:0">MAPE</label><select id="mapePart" style="max-width:210px"><option value="MUSIC">Music</option><option value="ARTS">Arts</option><option value="PE">Physical Education</option></select></div><div class="buttons"><button id="refresh" class="secondary">Reload Class Record snapshot</button><button type="button" id="toggleOverview" class="secondary" aria-controls="overview" aria-expanded="true">Hide Class Overview Monitor</button><span id="status" class="hint" role="status"></span></div><div class="buttons" id="recordSaveActions"><button type="button" id="saveAllRecord">Save Class Record</button><span id="saveAllRecordLockNote" class="hint hidden" role="status">Saving unavailable while this record is locked or its submission status is being verified.</span><div class="score-clear-tools hidden" aria-hidden="true"><label for="generalClearColumn">Clear saved scores</label><select id="generalClearColumn" aria-label="Assessment column to clear"><option value="">Select column</option></select><button type="button" class="secondary" id="generalClearColumnButton">Clear Column</button></div><button type="button" id="saveConfig" style="display:none">Save Assessment Setup</button><button type="button" id="saveScores" style="display:none">Save Pending Scores</button></div></section>
+<section id="managementMenu" class="panel hidden"><h2>System Management</h2><p class="hint">Authorized administrator tools use your existing secure session.</p><div class="buttons" style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="management-button" data-manage="grade-approvals.html">Grade Submission Review</button><button type="button" class="management-button" data-manage="teacher-accounts.html" id="manageTeachersLink" style="display:none">Teacher Accounts</button><button type="button" class="management-button" data-manage="behaviour-completion.html">Behaviour Completion Report</button><button type="button" class="management-button" data-manage="consolidated-grades.html">Consolidated Grades</button><button type="button" class="secondary" id="showClassRecords" style="display:none">Back to Class Records</button></div></section><section id="embeddedManagement" class="panel hidden" aria-label="System management workspace"><div class="toolbar"><h2 id="embeddedManagementTitle">Management Workspace</h2><button id="closeManagement" type="button" class="secondary">Back to Class Records</button></div><p class="hint">You are using the same authenticated school account. Changes in management tools are saved to Supabase.</p><iframe id="managementFrame" title="UPS System Management" loading="lazy" referrerpolicy="same-origin" style="display:block;border:1px solid #e3d8ed;border-radius:12px;width:100%;height:75vh;min-height:650px;background:#fff"></iframe></section><nav id="adviserNavigation" class="panel hidden" aria-label="Adviser workspace"><button type="button" id="adviserClassRecord">Class Record</button> <button type="button" id="openValues">Report on Learner’s Observed Values</button></nav>
+<dialog id="valuesDialog" aria-labelledby="valuesTitle">
+ <h2 id="valuesTitle">Report on Learner’s Observed Values</h2>
+ <div class="values-controls"><label>Class <select id="valuesClass"></select></label>
+ <label>Term <select id="valuesTerm"><option value="TERM_1">Term 1</option><option value="TERM_2">Term 2</option><option value="TERM_3">Term 3</option></select></label>
+ <label>Learner <select id="valuesStudent" disabled></select></label></div>
+ <fieldset id="valuesRatings" disabled><legend>Behavior statements</legend></fieldset>
+ <div class="values-controls"><button type="button" id="saveValues" disabled>Save Observed Values</button>
+ <button type="button" class="secondary" id="closeValues">Close</button></div>
+ <p id="valuesStatus" role="status"></p>
+</dialog>
+<section class="panel hidden" id="dashboard"><div class="toolbar"><h2>Class Record Setup</h2><button class="secondary" id="logout">Sign out</button></div><div class="layout"><div class="field"><label for="offering">Authorized class / subject</label><select id="offering"></select></div><div class="field"><label for="term">Grading period</label><select id="term"></select></div><div class="field" style="display:none"><label for="scheme">Assessment weights</label><input id="scheme" disabled></div><div class="field"><label for="search">Find student</label><input id="search" placeholder="Search roster by name or student ID"></div></div><div id="mapeChooser" class="buttons hidden" style="align-items:center"><label for="mapePart" style="margin:0">MAPE</label><select id="mapePart" style="max-width:210px"><option value="MUSIC">Music</option><option value="ARTS">Arts</option><option value="PE">Physical Education</option></select></div><div class="buttons"><button id="refresh" class="secondary">Reload Class Record snapshot</button><button type="button" id="toggleOverview" class="secondary" aria-controls="overview" aria-expanded="true">Hide Class Overview Monitor</button><span id="status" class="hint" role="status"></span></div><div class="buttons" id="recordSaveActions"><button type="button" id="saveAllRecord">Save Class Record</button><span id="saveAllRecordLockNote" class="hint hidden" role="status">Saving unavailable while this record is locked or its submission status is being verified.</span><div class="score-clear-tools hidden" aria-hidden="true"><label for="generalClearColumn">Clear saved scores</label><select id="generalClearColumn" aria-label="Assessment column to clear"><option value="">Select column</option></select><button type="button" class="secondary" id="generalClearColumnButton">Clear Column</button></div><button type="button" id="saveConfig" style="display:none">Save Assessment Setup</button><button type="button" id="saveScores" style="display:none">Save Pending Scores</button></div></section>
 
 <section class="panel hidden" id="serverPanel" style="display:none"><div class="toolbar"><div><h2>Saved Class Record Snapshot</h2><p class="hint">Saved assessment settings and student scores are shown below. Save changes before leaving the record.</p></div><span class="pill">LOADED FROM SUPABASE</span></div><div class="stats"><div class="stat"><small>Saved assessments</small><strong id="serverAssessments">0</strong></div><div class="stat"><small>Saved score entries</small><strong id="serverScores">0</strong></div><div class="stat"><small>Saved score slots</small><strong id="serverSlots">0 / 11</strong></div><div class="stat"><small>Data status</small><strong id="serverState" style="font-size:16px">Not loaded</strong></div></div><p class="hint" id="serverNotes" style="margin-top:12px" role="status">Sign in to view class records.</p><details id="serverDetails"><summary style="color:#56277d;font-weight:650;cursor:pointer">Show saved assessment details</summary><div id="serverList" class="tablewrap" style="margin-top:9px"></div></details></section>
 <section class="panel hidden" id="mapeCreatePanel"><h2>MAPE Assessment Creation</h2><p class="hint">Choose Music, Arts, or PE above. Create an assessment for that component. Mark Used and set Perfect Score in the grid headers, then click Save Assessment Setup. Existing assessment editing is not yet available.</p><div class="gridform"><div class="field"><label for="mapeSlot">Assessment</label><select id="mapeSlot"><option>WW1</option><option>WW2</option><option>WW3</option><option>WW4</option><option>WW5</option><option>PT1</option><option>PT2</option><option>PT3</option><option>ST1</option><option>ST2</option><option>TERM_EXAM</option></select></div><div class="field"><label for="mapeMax">Perfect score</label><input id="mapeMax" type="number" min="0.01" step="any" placeholder="e.g. 20"></div><button type="button" id="createMape">Create MAPE assessment</button></div></section><section class="panel hidden" id="draftPanel" style="display:none"><div class="toolbar"><div><h2>Draft Completion Monitor</h2><p class="hint">Shows draft progress for this class and term. Save partial student scores at any time; final submission requires complete assessment records.</p></div><button id="resetDraft" class="danger" type="button">Clear selected term draft</button></div><div class="stats"><div class="stat"><small>Active WW slots</small><strong id="activeWW">0 / 5</strong></div><div class="stat"><small>Active PT slots</small><strong id="activePT">0 / 3</strong></div><div class="stat"><small>Students with complete scores</small><strong id="completeStudents">0 / 0</strong></div><div class="stat"><small>Students incomplete</small><strong id="incompleteStudents">0</strong></div></div><p id="draftWarning" class="hint" role="status" style="margin-top:11px"></p>
@@ -1133,7 +1152,7 @@ function openManagementPage(filename){
  $('embeddedManagement').classList.remove('hidden');
  $('showClassRecords').style.display='';
  for(const b of document.querySelectorAll('[data-manage]'))b.setAttribute('aria-pressed',String(b.dataset.manage===filename));
- const managementUrl=filename+(filename==='consolidated-grades.html'?'?ups_ui=report-card-20261130':'?ups_ui=20261017c');
+ const managementUrl=filename+(filename==='consolidated-grades.html'?'?ups_ui=observed-values-20261130':'?ups_ui=20261017c');
  if($('managementFrame').getAttribute('src')!==managementUrl)$('managementFrame').setAttribute('src',managementUrl);
  $('embeddedManagement').scrollIntoView({block:'start'});
 }
@@ -1149,6 +1168,148 @@ function closeManagementPage(){
 document.querySelectorAll('[data-manage]').forEach(b=>b.addEventListener('click',()=>openManagementPage(b.dataset.manage)));
 $('showClassRecords').addEventListener('click',closeManagementPage);
 $('closeManagement').addEventListener('click',closeManagementPage);
+const observedValues = [
+ ['Godliness', [
+  'Expresses one’s spiritual belief while respecting the spiritual beliefs of others.',
+  'Shows adherence to ethical principles by upholding the truth.'
+ ]],
+ ['Humanitarianism', [
+  'Is sensitive to individual, social, and cultural differences.',
+  'Demonstrates contributions toward solidarity.'
+ ]],
+ ['Environmentalism', ['Cares for the environment and uses resources wisely, judiciously, and economically.']],
+ ['Nationalism', [
+  'Demonstrates pride in being a Filipino and exercises the rights and responsibilities of a Filipino citizen.',
+  'Demonstrates appropriate behavior in activities in the school, community, and country.'
+ ]]
+];
+const valueFields = [];
+let adviserClasses = [];
+let valuesRequest = 0;
+let valuesLearners = [];
+let savedRatings = [];
+const valuesDialog = $('valuesDialog');
+const valuesDirty = () => valueFields.some((field,index) => field.value !== savedRatings[index]);
+
+for (const [group, statements] of observedValues) {
+ const fieldset = node('fieldset');
+ fieldset.append(node('legend',group));
+ for (const statement of statements) {
+  const label = node('label',statement);
+  const field = node('select');
+  for (const [code, description] of [['','—'],['AO','AO · Always Observed'],['SO','SO · Sometimes Observed'],['RO','RO · Rarely Observed'],['NO','NO · Not Observed']]) {
+   field.add(new Option(description,code));
+  }
+  label.append(field);
+  fieldset.append(label);
+  valueFields.push(field);
+ }
+ $('valuesRatings').append(fieldset);
+}
+
+async function loadAdviserNavigation() {
+ const sessionClient = client;
+ const {data,error} = await sessionClient.rpc('ups_my_observed_values_v1');
+ if (sessionClient !== client) return;
+ adviserClasses = error ? [] : data;
+ $('adviserNavigation').classList.toggle('hidden', !adviserClasses.length);
+ if (error) console.error('Could not check adviser access',error.message);
+}
+
+function selectValuesLearner() {
+ const learner = valuesLearners.find(item => item.id === $('valuesStudent').value);
+ savedRatings = learner?.ratings || valueFields.map(() => '');
+ valueFields.forEach((field,index) => {field.value = savedRatings[index];});
+ $('valuesRatings').disabled = !learner;
+ $('saveValues').disabled = !learner;
+}
+
+async function loadValuesRoster() {
+ const request = ++valuesRequest;
+ const classroom = $('valuesClass').value;
+ const term = $('valuesTerm').value;
+ valuesLearners = [];
+ $('valuesStudent').replaceChildren();
+ $('valuesStudent').disabled = true;
+ selectValuesLearner();
+ $('valuesStatus').textContent = 'Loading learners…';
+ try {
+  const {data,error} = await client.rpc('ups_my_observed_values_v1',{p_class_id:classroom,p_term:term});
+  if (request !== valuesRequest) return;
+  if (error) throw error;
+  valuesLearners = data;
+  for (const learner of data) $('valuesStudent').add(new Option(learner.name,learner.id));
+  $('valuesStudent').disabled = !data.length;
+  selectValuesLearner();
+  $('valuesStatus').textContent = data.length ? '' : 'No learners are available for this term.';
+ } catch (error) {
+  if (request === valuesRequest) $('valuesStatus').textContent = error.message;
+ }
+}
+
+$('adviserClassRecord').onclick = () => {
+ if (activeManagementPage) closeManagementPage();
+ $('offering').focus();
+};
+$('openValues').onclick = () => {
+ $('valuesClass').replaceChildren(...adviserClasses.map(item => new Option(item.label,item.id)));
+ $('valuesTerm').value = ['TERM_1','TERM_2','TERM_3'].includes($('term').value) ? $('term').value : 'TERM_1';
+ valuesDialog.showModal();
+ void loadValuesRoster();
+};
+for (const id of ['valuesClass','valuesTerm','valuesStudent']) {
+ const control = $(id);
+ control.addEventListener('focus', () => {control.dataset.previous = control.value;});
+ control.addEventListener('change', () => {
+  if (valuesDirty() && !window.confirm('Discard unsaved Observed Values?')) {
+   control.value = control.dataset.previous;
+   return;
+  }
+  control.dataset.previous = control.value;
+  if (id === 'valuesStudent') {
+   selectValuesLearner();
+   $('valuesStatus').textContent = '';
+  } else void loadValuesRoster();
+ });
+}
+
+function closeValues() {
+ if ($('saveValues').dataset.saving) return;
+ if (valuesDirty() && !window.confirm('Discard unsaved Observed Values?')) return;
+ valuesRequest++;
+ valuesDialog.close();
+}
+$('closeValues').onclick = closeValues;
+valuesDialog.addEventListener('cancel',event => {
+ event.preventDefault();
+ closeValues();
+});
+
+$('saveValues').onclick = async () => {
+ const learner = valuesLearners.find(item => item.id === $('valuesStudent').value);
+ if (!learner) return;
+ const ratings = valueFields.map(field => field.value);
+ const controls = ['valuesClass','valuesTerm','valuesStudent','valuesRatings','saveValues','closeValues'].map($);
+ controls.forEach(control => {control.disabled = true;});
+ $('saveValues').dataset.saving = 'true';
+ $('valuesStatus').textContent = 'Saving…';
+ try {
+  const {error} = await client.rpc('ups_my_observed_values_v1',{
+   p_class_id:$('valuesClass').value, p_term:$('valuesTerm').value,
+   p_student_id:learner.id, p_ratings:ratings
+  });
+  if (error) throw error;
+  learner.ratings = ratings;
+  savedRatings = ratings;
+  $('valuesStatus').textContent = 'Saved for ' + learner.name + '.';
+ } catch (error) {
+  $('valuesStatus').textContent = 'Could not save Observed Values. ' + error.message;
+ } finally {
+  delete $('saveValues').dataset.saving;
+  controls.forEach(control => {control.disabled = false;});
+ }
+};
+
 async function showManagementMenu(){
  const admin=await client.rpc('ups_admin_submissions_v1');
  $('managementMenu').classList.toggle('hidden',!!admin.error);
@@ -1800,7 +1961,7 @@ async function loadClassRecord(){
  }finally{if(ticket===loadVersion){setBusy(false);setWriteState();}}
 }
 $('signin').addEventListener('click',async()=>{setBusy(true);message('loginStatus','Signing in…');try{const cfg={url:PROJECT_URL,key:PUBLISHABLE_KEY};
-if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(cfg?.url||''))throw Error('Invalid embedded Supabase Project URL.');if(!cfg?.key)throw Error('Missing embedded publishable/anon key.');const email=$('email').value.trim(),pwd=$('password').value;client=createClient(cfg.url,cfg.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});const existing=await client.auth.getSession();let session=existing.data?.session;if(!session){if(!email||!pwd)throw Error('Enter email and password.');const auth=await client.auth.signInWithPassword({email,password:pwd});if(auth.error||!auth.data?.session)throw Error(auth.error?.message||'Sign-in failed');session=auth.data.session;}$('password').value='';const firstStatus=await passwordStatus();if(firstStatus.password_change_required===true){showPasswordSetup();return;}await authorize();await showManagementMenu();const cat=await client.rpc('ups_my_assessment_setup_v1');if(cat.error)throw Error(cat.error.message);catalog=Array.isArray(cat.data)?cat.data:[];const sg=await client.rpc('ups_my_specialized_groups_v1');if(sg.error)throw Error('Specialized teaching groups: '+sg.error.message);specialGroups=Array.isArray(sg.data)?sg.data:[];const offerings=new Map();for(const r of catalog)if(!offerings.has(r.class_subject_id))offerings.set(r.class_subject_id,r);$('offering').replaceChildren();for(const [id,r] of offerings){const op=node('option',`Grade ${r.grade_level} · ${r.class_code} · ${r.subject_code==='GMRC_VALUES'?(Number(r.grade_level)<=6?'GMRC':'Values Education'):r.subject_name}`);op.value=id;$('offering').append(op);}for(const g of specialGroups){const op=node('option',`Grade ${g.grade_level} · ${g.section_name} · ${g.subject_code} · ${g.group_name}`);op.value='SPECIAL:'+g.group_id;$('offering').append(op);}$('loginPanel').classList.add('hidden');document.body.classList.remove('login-mode');for(const id of ['dashboard','overview','serverPanel','draftPanel','recordPanel','submissionPanel','attainmentPanel'])$(id).classList.remove('hidden');showControls();$('mapeCreatePanel').classList.add('hidden');if(catalog.length||specialGroups.length){if(isSpecial())await loadSpecialRecord();else await loadClassRecord();}else message('status','No authorized offerings for this account.');}catch(e){message('loginStatus',e.message,true);if(client){try{await client.auth.signOut();}catch{}}client=null;}finally{setBusy(false);}});
+if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(cfg?.url||''))throw Error('Invalid embedded Supabase Project URL.');if(!cfg?.key)throw Error('Missing embedded publishable/anon key.');const email=$('email').value.trim(),pwd=$('password').value;client=createClient(cfg.url,cfg.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});const existing=await client.auth.getSession();let session=existing.data?.session;if(!session){if(!email||!pwd)throw Error('Enter email and password.');const auth=await client.auth.signInWithPassword({email,password:pwd});if(auth.error||!auth.data?.session)throw Error(auth.error?.message||'Sign-in failed');session=auth.data.session;}$('password').value='';const firstStatus=await passwordStatus();if(firstStatus.password_change_required===true){showPasswordSetup();return;}await authorize();await showManagementMenu();const cat=await client.rpc('ups_my_assessment_setup_v1');if(cat.error)throw Error(cat.error.message);catalog=Array.isArray(cat.data)?cat.data:[];const sg=await client.rpc('ups_my_specialized_groups_v1');if(sg.error)throw Error('Specialized teaching groups: '+sg.error.message);specialGroups=Array.isArray(sg.data)?sg.data:[];const offerings=new Map();for(const r of catalog)if(!offerings.has(r.class_subject_id))offerings.set(r.class_subject_id,r);$('offering').replaceChildren();for(const [id,r] of offerings){const op=node('option',`Grade ${r.grade_level} · ${r.class_code} · ${r.subject_code==='GMRC_VALUES'?(Number(r.grade_level)<=6?'GMRC':'Values Education'):r.subject_name}`);op.value=id;$('offering').append(op);}for(const g of specialGroups){const op=node('option',`Grade ${g.grade_level} · ${g.section_name} · ${g.subject_code} · ${g.group_name}`);op.value='SPECIAL:'+g.group_id;$('offering').append(op);}$('loginPanel').classList.add('hidden');document.body.classList.remove('login-mode');void loadAdviserNavigation();for(const id of ['dashboard','overview','serverPanel','draftPanel','recordPanel','submissionPanel','attainmentPanel'])$(id).classList.remove('hidden');showControls();$('mapeCreatePanel').classList.add('hidden');if(catalog.length||specialGroups.length){if(isSpecial())await loadSpecialRecord();else await loadClassRecord();}else message('status','No authorized offerings for this account.');}catch(e){message('loginStatus',e.message,true);if(client){try{await client.auth.signOut();}catch{}}client=null;}finally{setBusy(false);}});
 // Restore the shared login after refresh without retaining the user's password.
 (async()=>{const previous=createClient(PROJECT_URL,PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});const {data}=await previous.auth.getSession();if(data?.session){$('signin').click();}})();
 for(const id of ['email','password'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){$('signin').click();}});
@@ -1904,7 +2065,7 @@ $('resetDraft').addEventListener('click',async()=>{
  if(!await upsConfirm('Discard all unsaved edits for '+label+'? Existing Supabase scores will not be deleted.'))return;
  localRecords[recordKey()]=blankRecord();delete pendingScores[recordKey()];delete pendingBehaviour[behaviourKey()];delete recordSnapshots[recordKey()];resetValidationResult();render();message('status','Discarded local draft for '+label+'. Click Reload Class Record snapshot to restore saved scores.');
 });
-$('logout').addEventListener('click',async()=>{if(activeManagementPage)closeManagementPage();$('managementMenu').classList.add('hidden');if(client)await client.auth.signOut();client=null;catalog=[];roster=[];savedAssessments=[];savedScores=[];loadVersion++;localRecords={};recordSnapshots={};pendingScores={};pendingBehaviour={};generalBehaviourRows=new Map();failedLoad=false;resetValidationResult();$('password').value='';$('loginPanel').classList.remove('hidden');document.body.classList.add('login-mode');for(const id of ['dashboard','overview','serverPanel','draftPanel','recordPanel','mapeCreatePanel'])$(id).classList.add('hidden');message('loginStatus','Signed out. Local draft scores cleared.');});
+$('logout').addEventListener('click',async()=>{$('adviserNavigation').classList.add('hidden');adviserClasses=[];if(activeManagementPage)closeManagementPage();$('managementMenu').classList.add('hidden');if(client)await client.auth.signOut();client=null;catalog=[];roster=[];savedAssessments=[];savedScores=[];loadVersion++;localRecords={};recordSnapshots={};pendingScores={};pendingBehaviour={};generalBehaviourRows=new Map();failedLoad=false;resetValidationResult();$('password').value='';$('loginPanel').classList.remove('hidden');document.body.classList.add('login-mode');for(const id of ['dashboard','overview','serverPanel','draftPanel','recordPanel','mapeCreatePanel'])$(id).classList.add('hidden');message('loginStatus','Signed out. Local draft scores cleared.');});
 
 // Print-only compact layout: hide entire unused assessment columns,
 // including their heading and every student's corresponding cell.
