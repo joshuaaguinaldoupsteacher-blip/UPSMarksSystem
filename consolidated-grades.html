@@ -1,7 +1,223 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UPS Consolidated Grades</title><style>body{font:15px system-ui;background:#f8f5fb;color:#33243f;max-width:1150px;margin:25px auto;padding:15px}h1{color:#603486}.panel{background:white;border:1px solid #dfd2e9;border-radius:12px;padding:20px;margin:15px 0}input,select{padding:9px;margin:7px 12px 12px 0;max-width:350px}button{background:#633686;color:white;border:0;padding:10px 15px;border-radius:7px;cursor:pointer}table{border-collapse:collapse;width:100%}th,td{padding:9px;border-bottom:1px solid #eee;text-align:left}th{background:#f1e8f8}#report{display:none}.muted{color:#756982}.scroll{overflow-x:auto}@media print{@page{size:A4 landscape;margin:12mm}body{max-width:none;margin:0;padding:0;background:white;color:black;font:10px Arial}#login,body>h1,body>.muted,body>p,#report>label,#report>button,#status{display:none!important}#report{display:block!important;border:0;padding:0;margin:0}.scroll{overflow:visible}table{table-layout:auto;font-size:9px}td:last-child,th:last-child{max-width:48mm;overflow-wrap:anywhere}th,td{border:1px solid #aaa;padding:5px;break-inside:avoid}thead{display:table-header-group}th{background:#ededed!important;color:black}.report-title{text-align:center;margin-bottom:15px}.report-title h2{margin:0 0 5px}.report-title p{margin:0}}
 .signature-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-top:35px;break-inside:avoid;page-break-inside:avoid}.signature-block{position:relative;height:125px;min-width:0;text-align:center;font-size:12px}.signature-label{position:absolute;left:0;top:0;font-weight:700;text-align:left;margin:0}.signature-name{position:absolute;left:2px;right:2px;bottom:39px;font-weight:700;line-height:1;overflow-wrap:anywhere}.signature-line{position:absolute;left:6px;right:6px;bottom:38px;height:0;border-bottom:1px solid #29222f;margin:0}.signature-role{position:absolute;left:0;right:0;bottom:16px;font-size:11px;margin:0}@media print{.signature-row{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:24px;break-inside:avoid;page-break-inside:avoid}.signature-block{height:115px;font-size:10px}.signature-name{bottom:38px}.signature-line{bottom:37px;left:2px;right:2px}.signature-role{bottom:16px;font-size:9px}}
 .report-title{display:flex;align-items:center;justify-content:center;gap:16px;text-align:left}.report-school-logo{display:block;width:74px;height:74px;object-fit:contain;flex:0 0 auto}@media print{.report-title{display:flex!important;align-items:center;justify-content:center;gap:11px;text-align:left;margin-bottom:14px}.report-school-logo{display:block!important;width:56px;height:56px;object-fit:contain;print-color-adjust:exact;-webkit-print-color-adjust:exact}.report-title h2{font-size:16px;margin:0 0 4px}.report-title p{font-size:10px;margin:0}}@media(max-width:560px){.report-school-logo{width:56px;height:56px}.report-title{gap:10px}}
-</style></head><body><h1>UPS Consolidated Student Grades</h1><p class="muted">Official consolidated term-grade report. Only approved and finalized academic grades are displayed. Behaviour is reported separately.</p><div id="login" class="panel"><label>School email <input id="email" type="email"></label><label>Password <input id="password" type="password"></label><button id="sign">Sign in</button><p id="loginStatus" role="status"></p></div><div id="report" class="panel"><div class="report-title"><img class="report-school-logo" src="data:image/png;base64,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" alt="Universal Philippine School logo"><div><h2>Consolidated Term Grade Report</h2><p id="reportHeader"></p></div></div><label>Class <select id="class"></select></label><label>Term <select id="term"><option value="TERM_1">Term 1</option><option value="TERM_2">Term 2</option><option value="TERM_3">Term 3</option></select></label><button id="refresh">Refresh</button> <button id="printReport" type="button" onclick="window.print()">Print Consolidated Report</button> <button id="exportExcel" type="button" disabled>Export to Excel (.xlsx)</button> <button id="logout">Sign out</button><p id="status" role="status"></p><div class="scroll"><table><thead><tr id="gradeHead"><th>Student Name</th></tr></thead><tbody id="rows"></tbody></table></div><div class="signature-row" id="reportSignatures"><div class="signature-block"><div class="signature-label">Submitted by:</div><div class="signature-name"></div><div class="signature-line"></div><div class="signature-role">Subject Teacher</div></div><div class="signature-block"><div class="signature-label">Checked by:</div><div class="signature-name"></div><div class="signature-line"></div><div class="signature-role">Head of Department</div></div><div class="signature-block"><div class="signature-label">Approved by:</div><div class="signature-name">MR. JOSHUA REY V. AGUINALDO</div><div class="signature-line"></div><div class="signature-role">Academic Supervisor</div></div><div class="signature-block"><div class="signature-label">Approved by:</div><div class="signature-name">MR. PAUL BENEDICT N. YACAP</div><div class="signature-line"></div><div class="signature-role">School Principal</div></div></div></div><p><a href="index.html">Return to UPS Marks</a></p><script type="module">import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';const db=createClient('https://gbrxtfrpthcgbfluriod.supabase.co','sb_publishable_vI2aQgqrBcWqwGcpkATnlA_fUZT4GaK',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}),$=id=>document.getElementById(id);let exportRows=null,exportClass=null,exportPeriod=null;
+@media print{#studentCardControls{display:none}}
+</style></head><body><h1>UPS Consolidated Student Grades</h1><p class="muted">Official consolidated term-grade report. Only approved and finalized academic grades are displayed. Behaviour is reported separately.</p><div id="login" class="panel"><label>School email <input id="email" type="email"></label><label>Password <input id="password" type="password"></label><button id="sign">Sign in</button><p id="loginStatus" role="status"></p></div><div id="report" class="panel"><div class="report-title"><img class="report-school-logo" src="data:image/png;base64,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" alt="Universal Philippine School logo"><div><h2>Consolidated Term Grade Report</h2><p id="reportHeader"></p></div></div><label>Class <select id="class"></select></label><label>Term <select id="term"><option value="TERM_1">Term 1</option><option value="TERM_2">Term 2</option><option value="TERM_3">Term 3</option></select></label><button id="refresh">Refresh</button> <button id="printReport" type="button" onclick="window.print()">Print Consolidated Report</button> <button id="exportExcel" type="button" disabled>Export to Excel (.xlsx)</button> <button id="logout">Sign out</button><p id="status" role="status"></p><div id="studentCardControls"><h3>Student Report Card</h3><label>Report card class <select id="cardClass" disabled><option value="">Select class</option></select></label> <label>Student <select id="cardStudent" disabled><option value="">Select student</option></select></label> <button id="downloadCard" type="button" disabled>Download Student Report Card (.html)</button><p id="cardStatus" role="status"></p></div><div class="scroll"><table><thead><tr id="gradeHead"><th>Student Name</th></tr></thead><tbody id="rows"></tbody></table></div><div class="signature-row" id="reportSignatures"><div class="signature-block"><div class="signature-label">Submitted by:</div><div class="signature-name"></div><div class="signature-line"></div><div class="signature-role">Subject Teacher</div></div><div class="signature-block"><div class="signature-label">Checked by:</div><div class="signature-name"></div><div class="signature-line"></div><div class="signature-role">Head of Department</div></div><div class="signature-block"><div class="signature-label">Approved by:</div><div class="signature-name">MR. JOSHUA REY V. AGUINALDO</div><div class="signature-line"></div><div class="signature-role">Academic Supervisor</div></div><div class="signature-block"><div class="signature-label">Approved by:</div><div class="signature-name">MR. PAUL BENEDICT N. YACAP</div><div class="signature-line"></div><div class="signature-role">School Principal</div></div></div></div><p><a href="index.html">Return to UPS Marks</a></p><script type="module">import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';const db=createClient('https://gbrxtfrpthcgbfluriod.supabase.co','sb_publishable_vI2aQgqrBcWqwGcpkATnlA_fUZT4GaK',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}),$=id=>document.getElementById(id);let exportRows=null,exportClass=null,exportPeriod=null;
+const subjectPriority = [
+ 'FILIPINO', 'ENGLISH', 'ARABIC', 'MATH', 'SCIENCE', 'AP', 'MSCS',
+ 'HELE_TLE', 'COMPUTER', 'GMRC_VALUES', 'MAPE', 'MUSIC', 'ARTS', 'PE'
+];
+const subjectAliases = {
+ GEN_MATH:'MATH', GEN_SCI:'SCIENCE', SHS_VALUES:'GMRC_VALUES', SHS_PE:'PE', PEH3:'PE'
+};
+const subjectLabels = {
+ AP:'Social Studies / Araling Panlipunan', MSCS:'MSCS', COMPUTER:'ICT / Robotics'
+};
+const mapeComponents = [['MUSIC','Music'], ['ARTS','Arts'], ['PE','Physical Education']];
+const observedValues = [
+ ['Godliness', [
+  'Expresses one’s spiritual belief while respecting the spiritual beliefs of others.',
+  'Shows adherence to ethical principles by upholding the truth.'
+ ]],
+ ['Humanitarianism', [
+  'Is sensitive to individual, social, and cultural differences.',
+  'Demonstrates contributions toward solidarity.'
+ ]],
+ ['Environmentalism', ['Cares for the environment and uses resources wisely, judiciously, and economically.']],
+ ['Nationalism', [
+  'Demonstrates pride in being a Filipino and exercises the rights and responsibilities of a Filipino citizen.',
+  'Demonstrates appropriate behavior in activities in the school, community, and country.'
+ ]]
+];
+const htmlText = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+})[char]);
+function buildStudentCard(report, schoolLogo) {
+ const labels = report.periods.map(period => period.replace(/^TERM_/, 'Term '));
+ const approvedSubjects = new Map();
+ for (const entry of report.grades) {
+  const key = entry.subject_code + '|' + entry.subject_name;
+  if (!approvedSubjects.has(key)) {
+   const name = entry.subject_code === 'GMRC_VALUES'
+    ? (report.grade <= 6 ? 'GMRC' : 'Values Education')
+    : subjectLabels[entry.subject_code] || entry.subject_name;
+   approvedSubjects.set(key, {code:entry.subject_code, name, marks:new Map(), components:new Map()});
+  }
+  const subject = approvedSubjects.get(key);
+  subject.marks.set(entry.period, Number(entry.grade));
+  for (const [code, grade] of Object.entries(entry.components || {})) {
+   if (!subject.components.has(code)) subject.components.set(code, new Map());
+   subject.components.get(code).set(entry.period, Number(grade));
+  }
+ }
+ const rank = code => {
+  const index = subjectPriority.indexOf(subjectAliases[code] || code);
+  return index < 0 ? subjectPriority.length : index;
+ };
+ const subjects = [...approvedSubjects.values()].sort((a,b) => rank(a.code)-rank(b.code) || a.name.localeCompare(b.name));
+ const allTerms = values => report.periods.length > 0 && report.periods.every(period => values.has(period));
+ const mean = scores => scores.reduce((sum, grade) => sum + grade, 0) / scores.length;
+ const cells = (marks, format) => report.periods.map(period =>
+  '<td>' + (marks.has(period) ? format(marks.get(period)) : '') + '</td>'
+ ).join('');
+ const gradeRow = (name, marks, component = false) => {
+  const final = allTerms(marks) ? Math.round(mean(report.periods.map(period => marks.get(period)))) : '';
+  return '<tr' + (component ? ' class="component"' : '') + '><th scope="row">' +
+   htmlText(name) + '</th>' + cells(marks, Math.round) + '<td>' + final + '</td><td></td></tr>';
+ };
+ const gradeRows = subjects.map(subject => gradeRow(subject.name, subject.marks) +
+  mapeComponents.filter(([code]) => subject.components.has(code))
+   .map(([code, name]) => gradeRow(name, subject.components.get(code), true)).join('')
+ ).join('');
+ const averages = new Map();
+ if (subjects.length && subjects.length === Number(report.expectedSubjects)) {
+  for (const period of report.periods) {
+   if (subjects.every(subject => subject.marks.has(period))) {
+    averages.set(period, mean(subjects.map(subject => subject.marks.get(period))));
+   }
+  }
+ }
+ const finalAverage = allTerms(averages)
+  ? mean(subjects.map(subject => Math.round(mean(report.periods.map(period => subject.marks.get(period)))))).toFixed(2)
+  : '';
+ const observedRows = observedValues.map(([name, statements]) => statements.map((statement, index) =>
+  '<tr>' + (index ? '' : '<th rowspan="' + statements.length + '">' + htmlText(name) + '</th>') +
+  '<td>' + htmlText(statement) + '</td>' + '<td></td>'.repeat(labels.length) + '</tr>'
+ ).join('')).join('');
+ const signatures = '<div class="signatures"><span>Teacher / Adviser</span><span>School Principal</span></div>';
+ return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>UPS Student Report Card</title><style>
+ @page{size:A4 landscape;margin:0}
+ *{box-sizing:border-box}body{margin:0;background:#e9e6ee;color:#171321;font:10pt Arial,sans-serif}
+ .controls{padding:12px;text-align:center}.controls button{font:inherit;padding:6px 14px}
+ .sheet{width:297mm;min-height:210mm;padding:10mm 8mm;background:#fff;margin:0 auto 12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12mm}
+ h1{font-size:16pt;color:#51257a;margin:0}h2{font-size:11pt;text-align:center;margin:0 0 3mm}h3{font-size:10pt;text-align:center;margin:0 0 3mm}
+ p{margin:0 0 3mm;line-height:1.4}.left,.right{min-width:0}
+ .brand{display:flex;gap:3mm;align-items:center;margin-bottom:7mm}.brand img{width:18mm;height:18mm;object-fit:contain}.brand p{margin:1mm 0 0}
+ dl{display:grid;grid-template-columns:max-content 1fr max-content 1fr;gap:2mm 3mm;align-items:baseline;margin:0 0 6mm}
+ dt{font-weight:bold}dd{margin:0;border-bottom:1px solid #928a9b;min-height:4mm}.wide{grid-column:2/-1}
+ table{width:100%;border-collapse:collapse}td,th{border:.25mm solid #4d4558;padding:1.25mm;text-align:center}
+ thead th{background:#ede5f4;color:#27143a}tbody th{text-align:left}
+ .attendance{font-size:7pt;table-layout:fixed}.attendance th:first-child{width:22mm}.attendance th:last-child{width:11mm}.attendance td{height:9mm}
+ .block{margin-top:10mm}.guardian{margin-top:22mm}.field{display:flex;align-items:baseline;gap:2mm;margin:3mm 0}
+ .field span{flex:1;min-width:20mm;border-bottom:1px solid #655b70}.contact{text-align:center;border:1px solid #bcb2c6;padding:4mm;margin-top:17mm}.contact p:last-child{margin:0}
+ .signatures{display:flex;justify-content:space-between;gap:12mm;margin:10mm 3mm 5mm;text-align:center}
+ .signatures span{flex:1;border-top:1px solid #655b70;padding-top:1.5mm}
+ .marks{font-size:8.5pt;table-layout:fixed}.marks col:first-child{width:39%}.marks col:last-child{width:15%}
+ .marks th,.marks td{overflow-wrap:anywhere}.component th{padding-left:5mm;font-weight:normal}
+ .average{font-weight:bold;background:#ede5f4}.values{font-size:8.5pt;table-layout:fixed}
+ .values col:first-child{width:25%}.values col:nth-child(2){width:48%}.values tbody td,.values tbody th{padding:2.5mm 1.5mm}
+ .legend{margin-top:5mm;text-align:center;font-size:8pt}.subhead{text-align:center;font-size:9pt;margin-bottom:3mm}
+ .dense .marks{font-size:7.5pt}.dense .marks td,.dense .marks th{padding:.65mm 1mm}
+ @media print{body{background:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}.controls{display:none}
+ .sheet{margin:0;break-after:page}.sheet:last-child{break-after:auto}tr{break-inside:avoid}}
+ </style></head><body>
+ <div class="controls"><button type="button" onclick="window.print()">Print / Save as PDF</button></div>
+ <section class="sheet">
+ <div class="left"><h2>Report on Attendance</h2>
+ <table class="attendance"><thead><tr><th scope="col"></th>${'Aug Sep Oct Nov Dec Jan Feb Mar Apr May Jun Jul Total'.split(' ').map(month => '<th scope="col">'+month+'</th>').join('')}</tr></thead>
+ <tbody>${['School days','Days present','Days absent'].map(label => '<tr><th scope="row">'+label+'</th>'+'<td></td>'.repeat(13)+'</tr>').join('')}</tbody></table>
+ <div class="guardian"><h2>Parent / Guardian’s Signature</h2>${labels.map(label => '<p class="field">'+htmlText(label)+'<span></span></p>').join('')}</div>
+ <div class="contact"><p>For inquiries, email info@universalphilippine.school</p><p>Facebook · Universal Philippine School</p><p>+971 52 220 6780</p></div>
+ </div>
+ <div class="right"><div class="brand"><img alt="" src="${htmlText(schoolLogo)}"><div><h1>Universal Philippine School</h1><p>Al Ain · Student Report Card</p></div></div>
+ <dl><dt>Name</dt><dd class="wide">${htmlText(report.name)}</dd><dt>LRN</dt><dd></dd><dt>Age</dt><dd></dd>
+ <dt>Grade</dt><dd>${htmlText(report.grade)}</dd><dt>Section</dt><dd>${htmlText(report.section)}</dd>
+ <dt>School year</dt><dd>${htmlText(report.year)}</dd><dt>Gender</dt><dd>${htmlText(report.gender)}</dd></dl>
+ <p>Dear Parents,</p><p>This report shows your child’s progress in the different learning areas. Please contact the school if you would like to discuss your child’s progress.</p>
+ ${signatures}<h3>Certificate of Transfer</h3><p class="field">Admitted to grade <span></span> Section <span></span></p>
+ <p class="field">Eligible for admission to grade <span></span></p>${signatures}
+ <h3 class="block">Cancellation of Eligibility to Transfer</h3><p class="field">Admitted in <span></span> Date <span></span></p><div class="signatures"><span>School Principal</span></div>
+ </div></section>
+ <section class="sheet${subjects.length > 17 ? ' dense' : ''}">
+ <div class="left"><h2>Report on Learning Progress</h2><p class="subhead">${htmlText(report.name)} · Grade ${htmlText(report.grade)} · ${htmlText(report.section)}</p>
+ <table class="marks"><colgroup><col><col span="${labels.length+1}"><col></colgroup><thead><tr><th scope="col">Learning Area</th>
+ ${labels.map(label=>'<th scope="col">'+htmlText(label)+'</th>').join('')}<th scope="col">Final Grade</th><th scope="col">Remarks</th></tr></thead>
+ <tbody>${gradeRows}<tr class="average"><th scope="row">General Average</th>${cells(averages, grade=>grade.toFixed(2))}<td>${finalAverage}</td><td></td></tr></tbody></table>
+ </div><div class="right"><h2>Report on Learner’s Observed Values</h2>
+ <table class="values"><colgroup><col><col><col span="${labels.length}"></colgroup>
+ <thead><tr><th scope="col">Core Values</th><th scope="col">Behavior Statements</th>${labels.map(label=>'<th scope="col">'+htmlText(label)+'</th>').join('')}</tr></thead>
+ <tbody>${observedRows}</tbody></table><p class="legend">AO · Always Observed &nbsp; SO · Sometimes Observed<br>RO · Rarely Observed &nbsp; NO · Not Observed</p>
+ </div></section></body></html>`;
+}
+let cardRequest = 0;
+let classListRequest = 0;
+async function loadCardClasses() {
+ const request = ++classListRequest;
+ resetStudentCard();
+ $('cardClass').replaceChildren(new Option('Select class', ''));
+ $('cardClass').disabled = true;
+ const {data, error} = await db.rpc('ups_student_report_roster_v1');
+ if (request !== classListRequest) return;
+ if (error) {
+  $('cardStatus').textContent = 'Could not load report card classes. ' + error.message;
+  return;
+ }
+ for (const entry of data) $('cardClass').add(new Option(entry.label, entry.id));
+ $('cardClass').disabled = data.length === 0;
+ const currentClass = $('class').value;
+ if (data.some(entry => entry.id === currentClass)) {
+  $('cardClass').value = currentClass;
+  await loadCardStudents();
+ }
+}
+async function loadCardStudents() {
+ resetStudentCard();
+ $('cardStatus').textContent = '';
+ const classId = $('cardClass').value;
+ if (!classId) return;
+ const request = cardRequest;
+ const {data, error} = await db.rpc('ups_student_report_roster_v1', {p_class_id:classId});
+ if (request !== cardRequest) return;
+ if (error) {
+  $('cardStatus').textContent = 'Could not load students. ' + error.message;
+  return;
+ }
+ for (const entry of data) $('cardStudent').add(new Option(entry.label, entry.id));
+ $('cardStudent').disabled = data.length === 0;
+}
+$('cardClass').addEventListener('change', loadCardStudents);
+function resetStudentCard() {
+ cardRequest++;
+ $('cardStudent').replaceChildren(new Option('Select student', ''));
+ $('cardStudent').disabled = true;
+ $('downloadCard').disabled = true;
+}
+$('cardStudent').addEventListener('change', () => {
+ cardRequest++;
+ $('cardStatus').textContent = '';
+ $('downloadCard').disabled = !$('cardStudent').value;
+});
+$('downloadCard').addEventListener('click', async () => {
+ const classId = $('cardClass').value;
+ const studentId = $('cardStudent').value;
+ if (!classId || !studentId) return;
+ const request = ++cardRequest;
+ $('downloadCard').disabled = true;
+ $('cardStatus').textContent = 'Preparing report card…';
+ try {
+  const {data, error} = await db.rpc('ups_student_report_card_v1', {p_class_id:classId, p_student_id:studentId});
+  if (request !== cardRequest) return;
+  if (error) throw error;
+  if (!data.grades.length) {
+   $('cardStatus').textContent = 'This student has no approved, finalized grades yet.';
+   return;
+  }
+  const html = buildStudentCard(data, document.querySelector('.report-school-logo').src);
+  const url = URL.createObjectURL(new Blob([html], {type:'text/html;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'UPS_Report_Card_' + data.name.replace(/[^\p{L}\p{N}]+/gu, '_').slice(0, 90) + '.html';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  $('cardStatus').textContent = 'Open the downloaded HTML and choose Print / Save as PDF.';
+ } catch (error) {
+  if (request === cardRequest) $('cardStatus').textContent = 'Could not export report card. ' + error.message;
+ } finally {
+  if (request === cardRequest) $('downloadCard').disabled = false;
+ }
+});
+
 async function exportConsolidatedExcel(){
  const button=$('exportExcel');
  if(!exportRows||!exportRows.length||exportClass!==$('class').value||exportPeriod!==$('term').value){$('status').textContent='Refresh this class and term before exporting.';return;}
@@ -43,10 +259,13 @@ async function exportConsolidatedExcel(){
 $('exportExcel').addEventListener('click',exportConsolidatedExcel);
 $('class').addEventListener('change',()=>{$('exportExcel').disabled=true;});
 $('term').addEventListener('change',()=>{$('exportExcel').disabled=true;});
+let refreshRequest = 0;
 async function refresh(){
+ const request = ++refreshRequest;
  exportRows=null;$('exportExcel').disabled=true;
  const body=$('rows');body.replaceChildren();$('status').textContent='Loading consolidated Term Grades…';
  const {data,error}=await db.rpc('ups_consolidated_grades_v1',{p_class_id:$('class').value,p_period_code:$('term').value});
+ if(request !== refreshRequest)return;
  if(error){$('status').textContent=error.message;return;}
  const selectedClassLabel=$('class').selectedOptions[0]?.textContent||'';
  const selectedGrade=Number((selectedClassLabel.match(/Grade\s+(\d+)/i)||[])[1]);
@@ -72,4 +291,4 @@ async function refresh(){
  exportRows=exported;exportClass=$('class').value;exportPeriod=$('term').value;$('exportExcel').disabled=students.size===0;
  $('status').textContent=students.size+' students · '+subjects.length+' academic subjects. Final Average is displayed only when every applicable academic Term Grade is approved and finalized. Behaviour is reported separately.';
 }
-$('sign').onclick=async()=>{const r=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(r.error){$('loginStatus').textContent=r.error.message;return}const c=await db.rpc('ups_my_behaviour_classes_v1');if(c.error){$('loginStatus').textContent=c.error.message;await db.auth.signOut();return}for(const x of c.data){const o=document.createElement('option');o.value=x.class_id;o.textContent='Grade '+x.grade_level+' '+x.section_name;$('class').append(o)}$('password').value='';$('login').style.display='none';$('report').style.display='block';if(c.data.length)await refresh()};$('refresh').onclick=refresh;$('class').onchange=refresh;$('term').onchange=refresh;$('logout').onclick=async()=>{await db.auth.signOut();$('report').style.display='none';$('login').style.display='block'};(async()=>{const {data}=await db.auth.getSession();if(!data?.session){$('loginStatus').textContent='Please sign in to use this management tool.';return;}const c=await db.rpc('ups_my_behaviour_classes_v1');if(c.error){$('loginStatus').textContent=c.error.message;return;}$('class').replaceChildren();for(const x of c.data){const o=document.createElement('option');o.value=x.class_id;o.textContent='Grade '+x.grade_level+' '+x.section_name;$('class').append(o)}$('login').style.display='none';$('report').style.display='block';if(c.data.length)await refresh();})();</script></body></html>
+$('sign').onclick=async()=>{const r=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(r.error){$('loginStatus').textContent=r.error.message;return}const c=await db.rpc('ups_my_behaviour_classes_v1');if(c.error){$('loginStatus').textContent=c.error.message;await db.auth.signOut();return}$('class').replaceChildren();for(const x of c.data){const o=document.createElement('option');o.value=x.class_id;o.textContent='Grade '+x.grade_level+' '+x.section_name;$('class').append(o)}$('password').value='';$('login').style.display='none';$('report').style.display='block';void loadCardClasses();if(c.data.length)await refresh()};$('refresh').onclick=refresh;$('class').onchange=refresh;$('term').onchange=refresh;$('logout').onclick=async()=>{refreshRequest++;classListRequest++;resetStudentCard();$('cardClass').disabled=true;$('cardStatus').textContent='';await db.auth.signOut();$('report').style.display='none';$('login').style.display='block'};(async()=>{const {data}=await db.auth.getSession();if(!data?.session){$('loginStatus').textContent='Please sign in to use this management tool.';return;}const c=await db.rpc('ups_my_behaviour_classes_v1');if(c.error){$('loginStatus').textContent=c.error.message;return;}$('class').replaceChildren();for(const x of c.data){const o=document.createElement('option');o.value=x.class_id;o.textContent='Grade '+x.grade_level+' '+x.section_name;$('class').append(o)}$('login').style.display='none';$('report').style.display='block';void loadCardClasses();if(c.data.length)await refresh();})();</script></body></html>
