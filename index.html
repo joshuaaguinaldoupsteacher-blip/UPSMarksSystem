@@ -893,17 +893,22 @@ function specializedContribution(student,setup,category,weight){
  }
  return (category==='EX'?examPercent:100*earned/possible)*weight/100;
 }
+function appendStudentIdentity(cell,name,schoolId,esis){
+ cell.append(node('strong',name||'(Unnamed)'),node('div',schoolId||'No school ID','mini'));
+ if(esis)cell.append(node('div','eSIS No. '+esis,'mini'));
+}
 async function loadSpecialRecord(){
  if(!isSpecial()||!client)return;
  const groupId=$('offering').value.slice(8),period=$('term').value,g=specialGroups.find(x=>x.group_id===groupId);
  if(!g)return;
  $('specialStatus').textContent='Loading saved assessments and scores…';$('specialSave').disabled=true;
  try{
-  const calls=await Promise.all([['setup','ups_my_specialized_assessment_setup_v1'],['grid','ups_my_specialized_score_grid_v1'],['behaviour','ups_my_specialized_behaviour_v1'],['grades','ups_my_specialized_grades_v1']].map(async ([name,fn])=>{const {data,error}=await client.rpc(fn,{p_group_id:groupId,p_period_code:period});if(error)throw Error(name+': '+error.message);return data;}));
+  const calls=await Promise.all([['setup','ups_my_specialized_assessment_setup_v1'],['grid','ups_my_specialized_score_grid_v1'],['behaviour','ups_my_specialized_behaviour_v1'],['grades','ups_my_specialized_grades_v1'],['roster','ups_my_specialized_group_roster_v2']].map(async ([name,fn])=>{const {data,error}=await client.rpc(fn,name==='roster'?{p_group_id:groupId}:{p_group_id:groupId,p_period_code:period});if(error)throw Error(name+': '+error.message);return data;}));
   if(!isSpecial()||$('offering').value.slice(8)!==groupId||$('term').value!==period)return;
   $('printSpecialContext').textContent=['Grade '+g.grade_level,g.section_name,g.subject_code,g.group_name,period].join(' · ');
-  const [config,grid,behaviour,grades]=calls,setup=new Map(config.filter(x=>x.assessment_code).map(x=>[x.assessment_code,x]));
+  const [config,grid,behaviour,grades,identity]=calls,setup=new Map(config.filter(x=>x.assessment_code).map(x=>[x.assessment_code,x]));
   const clearSelect=$('specialClearColumn');clearSelect.replaceChildren();const emptyOption=node('option','Select column');emptyOption.value='';clearSelect.append(emptyOption);for(const item of setup.values()){const opt=node('option',item.assessment_code);opt.value=item.assessment_code;clearSelect.append(opt);}
+  const identifiers=new Map(identity.map(row=>[row.student_subject_enrollment_id,row]));
   const students=new Map();for(const row of grid){if(!students.has(row.student_subject_enrollment_id))students.set(row.student_subject_enrollment_id,{id:row.student_subject_enrollment_id,name:row.student_name,gender:row.gender,scores:new Map()});if(row.assessment_id)students.get(row.student_subject_enrollment_id).scores.set(row.assessment_id,row);}
   renderSpecialExamAttainment(students,setup);const bv=new Map(behaviour.map(x=>[x.student_subject_enrollment_id,x]));const gradeMap=new Map(grades.map(x=>[x.student_subject_enrollment_id,x]));const complete=[...gradeMap.values()].filter(x=>x.term_grade!==null&&x.term_grade!==undefined).length;$('gradeCompletionOverview').replaceChildren();const box=node('div',undefined,'stat');box.append(node('small','Completed Term Grades'),node('strong',complete+' / '+students.size));$('gradeCompletionOverview').append(box);
   specialCache={groupId,period,g,setup,students,bv};
@@ -933,7 +938,7 @@ async function loadSpecialRecord(){
     ||String(a.id).localeCompare(String(b.id));
   });
   for(const student of orderedStudents){
-   const tr=node('tr');tr.dataset.studentName=student.name||'';const who=node('td');who.append(node('strong',student.name));tr.append(who);
+   const tr=node('tr');tr.dataset.studentName=student.name||'';const who=node('td');const ids=identifiers.get(student.id);appendStudentIdentity(who,student.name,ids?.school_student_id,ids?.esis_number);tr.append(who);
    for(const [category,num] of slots)for(let i=0;i<num;i++){
     const code=specCode(category,i),a=setup.get(code),row=a?student.scores.get(a.assessment_id):null,td=node('td');applyAssessmentColumnStyle(td,code);
     const inp=node('input');inp.type='text';inp.inputMode='decimal';inp.placeholder='—';inp.style.width='72px';inp.dataset.scoreSlot=code;inp.dataset.enrollment=student.id;
@@ -1100,7 +1105,7 @@ if(!slotIsFixed(s)){const label=node('label',undefined,'mini'),ck=node('input');
 box.append(node('span','Perfect Score','mini'));const max=node('input');max.type='number';max.min='0.01';max.step='any';max.placeholder='—';max.disabled=!on;max.value=st.max;max.setAttribute('aria-label',s.code+' perfect score');max.addEventListener('change',()=>{if(max.value&&!goodMax(max.value)){upsAlert('Perfect score must be greater than zero and at most 10,000.');max.value=st.max;return;}st.max=max.value;synchronizeMapeExamSetting(s.code,st.used,st.max);resetValidationResult();render();});box.append(max);th.append(box);tr.append(th);}
 tr.append(node('th','Behaviour / 100'));const contributionWeights=weightsFor(current?.scheme_code);for(const title of [`WW (${contributionWeights[0]}%)`,`PT (${contributionWeights[1]}%)`,`Exam (${contributionWeights[2]}%)`,'Initial Grade','Term Grade',...(isMape()?['Music','Arts','PE','MAPE Term']:[])])tr.append(node('th',title));head.append(tr);table.append(head);
 const body=node('tbody'),q=$('search').value.trim().toLowerCase();let n=0;
-for(const student of roster){if(q&&!((student.student_name||'').toLowerCase().includes(q)||(student.school_student_id||'').toLowerCase().includes(q)))continue;n++;const row=node('tr'),who=node('td');who.append(node('strong',student.student_name||'(Unnamed)'),node('div',student.school_student_id||'No school ID','mini'));row.append(who);const scores=rec.scores[student.student_subject_enrollment_id]||(rec.scores[student.student_subject_enrollment_id]={});
+for(const student of roster){if(q&&!((student.student_name||'').toLowerCase().includes(q)||(student.school_student_id||'').toLowerCase().includes(q)))continue;n++;const row=node('tr'),who=node('td');appendStudentIdentity(who,student.student_name,student.school_student_id,student.esis_number);row.append(who);const scores=rec.scores[student.student_subject_enrollment_id]||(rec.scores[student.student_subject_enrollment_id]={});
 for(const s of slots){const setting=rec.settings[s.code],on=slotIsFixed(s)||setting.used,td=node('td',undefined,on?'':'off-cell');applyAssessmentColumnStyle(td,s.code);const inp=node('input');inp.type='text';inp.inputMode='decimal';inp.placeholder=on?'—':'Unused';inp.disabled=!on||!goodMax(setting.max);inp.value=scores[s.code]===undefined?'':scores[s.code];inp.setAttribute('aria-label',student.student_name+' '+s.code+' score');setupScoreGridInput(inp,student.student_subject_enrollment_id,s.code,slots.indexOf(s));inp.addEventListener('change',()=>{
  const raw=inp.value,studentId=student.student_subject_enrollment_id,key=studentId+'|'+s.code,old=currentSnapshot()[key];
  if(raw===''){
@@ -1897,7 +1902,7 @@ async function loadClassRecord(){
    if(r.error||!r.data?.session)throw Error(r.error?.message||'Session expired. Sign in again.');
    return {data:r.data.session};
   }));
-  const rosterResult=await boundedRequest('Student roster',()=>client.rpc('ups_my_class_record_roster_v1',{p_class_subject_id:offer}));
+  const rosterResult=await boundedRequest('Student roster',()=>client.rpc('ups_my_class_record_roster_v2',{p_class_subject_id:offer}));
   if(ticket!==loadVersion)return;
   if(!Array.isArray(rosterResult))throw Error('Student roster returned an unexpected format.');
   roster=rosterResult;
