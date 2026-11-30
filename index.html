@@ -1152,7 +1152,7 @@ function openManagementPage(filename){
  $('embeddedManagement').classList.remove('hidden');
  $('showClassRecords').style.display='';
  for(const b of document.querySelectorAll('[data-manage]'))b.setAttribute('aria-pressed',String(b.dataset.manage===filename));
- const managementUrl=filename+(filename==='consolidated-grades.html'?'?ups_ui=report-design-20261130':'?ups_ui=20261017c');
+ const managementUrl=filename+(filename==='consolidated-grades.html'?'?ups_ui=report-pdf-20261130':'?ups_ui=20261017c');
  if($('managementFrame').getAttribute('src')!==managementUrl)$('managementFrame').setAttribute('src',managementUrl);
  $('embeddedManagement').scrollIntoView({block:'start'});
 }
