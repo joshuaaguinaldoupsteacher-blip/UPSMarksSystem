@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Term Attainment Analysis | UPS Marks System</title>
+<style>
+:root{font:15px system-ui,sans-serif;color:#251b35;background:#faf8fd;--above:#176553;--minimum:#3759a3;--below:#a43659;--line:#ffd240}
+*{box-sizing:border-box}body{margin:0;padding:clamp(12px,3vw,30px)}main{max-width:1400px;margin:auto}h1{margin:0 0 12px;font-size:clamp(22px,3vw,31px)}h2{margin:0;font-size:22px}
+.panel{background:white;border:1px solid #e1d7eb;border-radius:14px;padding:clamp(12px,2.5vw,22px)}
+.filters,.legend{display:flex;gap:12px 18px;flex-wrap:wrap;align-items:end}.filters label{display:grid;gap:5px;font-weight:650}
+select,button{font:inherit}select,.action{border:1px solid #9a83ae;border-radius:7px;background:white;padding:7px 9px;color:inherit}
+.action{cursor:pointer;font-weight:650}.action:focus-visible,select:focus-visible,.segment:focus-visible{outline:3px solid #fdb700;outline-offset:2px}
+.legend{margin:15px 0 7px;align-items:center}.legend span{display:inline-flex;gap:6px;align-items:center}.swatch{width:12px;height:12px;border-radius:3px}
+.above{background:var(--above)}.minimum{background:var(--minimum)}.below{background:var(--below)}
+.target-key{width:24px;border-top:3px dashed #b37b00}.meta{color:#534263;font-size:13px;margin:8px 0}
+.scroll{overflow:auto}.plot{display:grid;grid-template-columns:repeat(12,minmax(75px,1fr));gap:8px;position:relative;min-width:1000px;padding-left:42px;--plot-height:280px}
+.plot.compare{grid-template-columns:repeat(12,minmax(125px,1fr));min-width:1600px}
+.axis{position:absolute;left:0;top:0;height:var(--plot-height);width:100%;pointer-events:none}
+.axis span{position:absolute;left:0;width:36px;text-align:right;transform:translateY(-50%);font-size:11px;color:#564666}
+.axis .tick{position:absolute;left:41px;right:0;border-top:1px solid #e8e0ef}
+.axis .threshold{border-top:3px dashed var(--line);filter:drop-shadow(0 1px 0 #745100);z-index:2}
+.grade{text-align:center;min-width:0}.bars{height:var(--plot-height);display:flex;align-items:stretch;gap:4px;justify-content:center}
+.stack{width:min(100%,54px);display:flex;flex-direction:column-reverse;border-radius:7px 7px 0 0;overflow:hidden;position:relative}
+.stack.empty{border:1px dashed #d9cbdf;background:#faf8fd}
+.segment{border:0;border-top:1px solid #ffffff70;padding:0;color:white;font-weight:750;cursor:pointer;min-height:0;display:grid;place-items:center}
+.segment:hover{filter:brightness(1.23)}.segment:focus-visible{outline-offset:-3px;z-index:3}
+.sublabels{display:flex;justify-content:center;gap:4px;font-size:11px;color:#463657;min-height:30px}
+.sublabels span{width:min(100%,54px);overflow-wrap:anywhere}
+.grade h3{font-size:14px;margin:5px 0}.count{font-size:11px;color:#534263}
+dialog{color:inherit;width:min(960px,calc(100% - 24px));max-height:90vh;border:1px solid #d3c3e2;border-radius:14px;padding:18px}
+dialog::backdrop{background:#251b3588}.dialog-title{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.summaries{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:12px 0}.summary{border:1px solid #e1d7eb;border-radius:10px;padding:10px}.summary h3{margin:0 0 8px;font-size:15px}
+.donut{width:82px;height:82px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center}.donut span{background:white;border-radius:50%;width:55px;height:55px;display:grid;place-items:center;font-weight:700}
+.summary ul{padding:0;list-style:none;margin:0}.summary li{font-size:12px;display:flex;align-items:center;gap:6px;margin:4px 0}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}th,td{padding:7px;border-bottom:1px solid #eadff0;white-space:nowrap}
+</style>
+</head>
+<body><main>
+<h1>Term Attainment Analysis</h1>
+<section class="panel" aria-label="Grade attainment">
+<div class="filters">
+<label>Term<select id="term"><option value="TERM_1">Term 1</option><option value="TERM_2">Term 2</option><option value="TERM_3">Term 3</option></select></label>
+<label>Assessment<select id="exam"><option>ST1</option><option>ST2</option><option value="TERM_EXAM">Term Exam</option></select></label>
+<label>Subject<select id="subject"><option value="">All subjects</option></select></label>
+<label>Compare by<select id="compare"><option value="">Grade overall</option><option value="arab">Arab / Non-Arab</option><option value="gender">Male / Female</option></select></label>
+<button class="action" id="refresh" type="button">Refresh</button>
+</div>
+<div class="legend"><span><i class="swatch above"></i>Above Expectations ≥75%</span><span><i class="swatch minimum"></i>Minimum Expectations 65% to &lt;75%</span><span><i class="swatch below"></i>Below Expectations &lt;65%</span><span><i class="target-key"></i>75% group benchmark</span></div>
+<p class="meta">Select a bar segment to see its students. The dashed line marks the target for the combined Above and Minimum bands.</p>
+<p class="meta" id="method"></p>
+<p id="status" role="status">Loading scores…</p>
+<div class="scroll" id="chart"></div>
+</section>
+</main>
+<dialog id="students" aria-labelledby="detailTitle">
+<div class="dialog-title"><h2 id="detailTitle"></h2><form method="dialog"><button class="action">Close</button></form></div>
+<p class="meta" id="detailCount"></p><div class="summaries" id="summaries"></div>
+<div class="scroll"><table><thead><tr><th scope="col">Student</th><th scope="col">Section</th><th scope="col">Score %</th><th scope="col">Subjects scored</th><th scope="col">Nationality</th><th scope="col">Arab / Non-Arab</th><th scope="col">Gender</th></tr></thead><tbody id="studentRows"></tbody></table></div>
+</dialog>
+<script type="module">
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';const db=createClient('https://gbrxtfrpthcgbfluriod.supabase.co','sb_publishable_vI2aQgqrBcWqwGcpkATnlA_fUZT4GaK',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}),$=id=>document.getElementById(id);
+const bands=[['above','Above Expectations'],['minimum','Minimum Expectations'],['below','Below Expectations']];
+const fields=[['nationality','Nationality'],['arab','Arab / Non-Arab'],['gender','Gender']];
+const colors=['#5c377e','#188477','#3759a3','#a43659','#ae6800','#777180'];
+const display=value=>String(value??'').trim()||'Not recorded';
+const node=(tag,label,cls)=>{const el=document.createElement(tag);if(label!=null)el.textContent=label;if(cls)el.className=cls;return el;};
+let rows=[],request=0,loading=true;
+const shortGroup={'Non-Arab':'Non-Arab',Male:'Male',Female:'Female',Arab:'Arab','Not recorded':'Unknown'};
+function openDetails(title,students){
+ $('detailTitle').textContent=title;
+ $('detailCount').textContent=students.length+' '+(students.length===1?'student':'students');
+ $('studentRows').replaceChildren();
+ for(const student of students){
+  const tr=$('studentRows').insertRow();
+  for(const value of [student.name,student.section,Number(student.percent).toFixed(2)+'%',student.subjects,...fields.map(([key])=>display(student[key]))])tr.insertCell().textContent=value;
+ }
+ $('summaries').replaceChildren();
+ for(const [key,label] of fields){
+  const counts=new Map();
+  for(const student of students){const value=display(student[key]);counts.set(value,(counts.get(value)||0)+1);}
+  const card=node('section',null,'summary'),list=node('ul'),circle=node('div',null,'donut'),stops=[];
+  let offset=0;
+  [...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).forEach(([value,count],i)=>{
+   const color=colors[i%colors.length],percentage=100*count/students.length;
+   stops.push(color+' '+offset+'% '+(offset+percentage)+'%');offset+=percentage;
+   const item=node('li'),swatch=node('i',null,'swatch');swatch.style.background=color;
+   item.append(swatch,document.createTextNode(value+' · '+count+' ('+percentage.toFixed(1)+'%)'));list.append(item);
+  });
+  circle.style.background='conic-gradient('+stops.join(',')+')';
+  circle.setAttribute('aria-hidden','true');circle.append(node('span',students.length));
+  card.append(node('h3',label),circle,list);$('summaries').append(card);
+ }
+ $('students').showModal();
+}
+function render(){
+ $('chart').replaceChildren();
+ if(loading||!rows.length)return;
+ const mode=$('compare').value;
+ let groups=mode==='gender'?['Male','Female']:mode==='arab'?['Arab','Non-Arab']:['All'];
+ if(mode&&rows.some(row=>!groups.includes(display(row[mode]))))groups.push('Not recorded');
+ const plot=node('div',null,'plot'+(mode?' compare':''));
+ const axis=node('div',null,'axis');axis.setAttribute('aria-hidden','true');
+ for(const n of [100,75,50,25,0]){
+  const label=node('span',n+'%'),line=node('div',null,'tick'+(n===75?' threshold':''));
+  label.style.top=line.style.top=(100-n)+'%';axis.append(label,line);
+ }
+ plot.append(axis);
+ for(let grade=1;grade<=12;grade++){
+  const students=rows.filter(row=>row.grade===grade);
+  const gradeNode=node('section',null,'grade'),bars=node('div',null,'bars'),labels=node('div',null,'sublabels');
+  for(const group of groups){
+   const selected=mode?students.filter(row=>groups.slice(0,2).includes(display(row[mode]))?display(row[mode])===group:group==='Not recorded'):students;
+   const stack=node('div',null,'stack'+(selected.length?'':' empty'));
+   if(!selected.length)stack.title='No scored students';
+   for(const [key,title] of bands){
+    const included=selected.filter(row=>row.band===key);
+    if(!included.length)continue;
+    const share=100*included.length/selected.length;
+    const button=node('button',share>=10?share.toFixed(0)+'%':'','segment '+key);
+    button.type='button';button.style.flex='0 0 '+share+'%';
+    const description='Grade '+grade+(mode?' · '+group:'')+' · '+title;
+    button.title=description+' · '+included.length+'/'+selected.length+' ('+share.toFixed(1)+'%)';
+    button.setAttribute('aria-label',button.title);
+    button.onclick=()=>openDetails(description,included);
+    stack.append(button);
+   }
+   bars.append(stack);
+   const reached=selected.filter(row=>row.band!=='below').length;
+   const label=node('span',mode?(shortGroup[group]||group)+' ('+selected.length+')':selected.length+' scored');
+   label.title=selected.length?(100*reached/selected.length).toFixed(1)+'% at or above minimum':'No scored students';
+   labels.append(label);
+  }
+  gradeNode.append(bars,node('h3','Grade '+grade),labels);plot.append(gradeNode);
+ }
+ $('chart').append(plot);
+}
+async function loadAnalysis(){
+ const ticket=++request;
+ loading=true;rows=[];render();
+ $('status').textContent='Loading saved scores…';
+ const selected=$('subject').value;
+ $('method').textContent=selected?'Each student is counted once. Blank scores are excluded.':'Each student is counted once using their average percentage across scored subjects. Blank scores are excluded.';
+ try{
+  const {data,error}=await db.rpc('ups_admin_attainment_analysis_v1',{p_term:$('term').value,p_exam:$('exam').value,p_subject:selected||null});
+  if(ticket!==request)return;
+  if(error)throw error;
+  $('subject').replaceChildren(new Option('All subjects',''),...data.subjects.map(s=>new Option(s.name,s.code)));
+  $('subject').value=selected;
+  rows=data.rows;
+  $('status').textContent=rows.length?rows.length+' scored students':'No saved scores match these filters.';
+ }catch(error){
+  if(ticket!==request)return;
+  $('status').textContent='Could not load analysis. '+error.message;
+ }finally{
+  if(ticket===request){loading=false;render();}
+ }
+}
+for(const key of ['term','exam','subject'])$(key).onchange=loadAnalysis;
+$('compare').onchange=render;
+$('refresh').onclick=loadAnalysis;
+void loadAnalysis();
+</script>
+</body></html>
