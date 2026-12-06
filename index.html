@@ -435,6 +435,17 @@ body.login-mode .login-card{max-width:none;width:100%;margin:0!important;min-hei
 #dashboard #mapeChooser #floatingRecordStatus[data-state="saved"]{background:#dcfce7;color:#14532d}
 #floatingRecordStatus[data-state="saved"]::before{content:'✓'}
 @media(max-width:600px){#dashboard #mapeChooser #floatingRecordStatus{flex-basis:100%;font-size:11px}}
+#managementMenu .management-tools{display:flex;flex-wrap:wrap;gap:7px}
+#managementMenu [data-manage]{border:1px solid #d5c0e8;background:#f6effc;color:#4d2375;border-radius:9px;padding:9px 12px}
+#managementMenu [data-manage]:hover{background:#eadcf7}
+#managementMenu [data-manage][aria-pressed=true]{background:#592782;color:#fff;border-color:#592782;box-shadow:0 2px 6px #42175d35}
+#managementMenu [data-manage]:focus-visible,#closeManagement:focus-visible{outline:3px solid #9061ba;outline-offset:2px}
+#embeddedManagement{padding:0;overflow:hidden;scroll-margin-top:12px}
+.management-workspace-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:10px 15px;background:#f1e7fa;border-bottom:1px solid #e4d5ed}
+.management-workspace-head h2{margin:0;color:#45226a;font-size:clamp(17px,2.5vw,23px)}
+#managementLoading{margin:10px 15px}
+#managementFrame{display:block;width:100%;height:clamp(420px,76vh,1050px);border:0;background:#faf7fd}
+@media(max-width:600px){#managementMenu [data-manage]{font-size:12px;padding:7px 9px}#managementFrame{height:72vh;min-height:340px}}
 </style></head><body class="login-mode"><div class="wrap">
 <header><div class="ups-header-brand"><img class="ups-header-logo" src="data:image/png;base64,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" alt="Universal Philippine School logo"><div><h1>UPS Marks System</h1><p class="sub">Universal Philippine School · Al Ain</p><p class="sub">School Marks and Class Records</p></div></div><span class="pill">DEVELOPMENT TESTING · SECURE SAVE FUNCTIONS AVAILABLE</span></header>
 
@@ -470,7 +481,11 @@ body.login-mode .login-card{max-width:none;width:100%;margin:0!important;min-hei
     </div>
   </div>
 </section>
-<section id="managementMenu" class="panel hidden"><h2>System Management</h2><p class="hint">Authorized administrator tools use your existing secure session.</p><div class="buttons" style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="management-button" data-manage="grade-approvals.html">Grade Submission Review</button><button type="button" class="management-button" data-manage="teacher-accounts.html" id="manageTeachersLink" style="display:none">Teacher Accounts</button><button type="button" class="management-button hidden" id="openSubjectAssignment">Teacher Subject Assignment</button><button type="button" class="management-button" id="openStudentStatus">Student Status</button><button type="button" class="management-button" data-manage="behaviour-completion.html">Behaviour Completion Report</button><button type="button" class="management-button" data-manage="consolidated-grades.html">Consolidated Grades</button><button type="button" class="management-button" data-manage="attainment-analysis.html">Term Attainment Analysis</button><button type="button" class="secondary" id="showClassRecords" style="display:none">Back to Class Records</button></div></section><section id="embeddedManagement" class="panel hidden" aria-label="System management workspace"><div class="toolbar"><h2 id="embeddedManagementTitle">Management Workspace</h2><button id="closeManagement" type="button" class="secondary">Back to Class Records</button></div><p class="hint">You are using the same authenticated school account. Changes in management tools are saved to Supabase.</p><iframe id="managementFrame" title="UPS System Management" loading="lazy" referrerpolicy="same-origin" style="display:block;border:1px solid #e3d8ed;border-radius:12px;width:100%;height:75vh;min-height:650px;background:#fff"></iframe></section><nav id="adviserNavigation" class="panel hidden" aria-label="Adviser workspace"><button type="button" id="adviserClassRecord">Class Record</button> <button type="button" id="openValues">Report on Learner’s Observed Values</button></nav>
+<section id="managementMenu" class="panel hidden"><h2>System Management</h2><p class="hint">Authorized administrator tools use your existing secure session.</p><div class="buttons management-tools" role="group" aria-label="Management tools"><button type="button" class="management-button" data-manage="grade-approvals.html">Grade Submission Review</button><button type="button" class="management-button" data-manage="teacher-accounts.html" id="manageTeachersLink" style="display:none">Teacher Accounts</button><button type="button" class="management-button hidden" id="openSubjectAssignment">Teacher Subject Assignment</button><button type="button" class="management-button" id="openStudentStatus">Student Status</button><button type="button" class="management-button" data-manage="behaviour-completion.html">Behaviour Completion Report</button><button type="button" class="management-button" data-manage="consolidated-grades.html">Consolidated Grades</button><button type="button" class="management-button" data-manage="attainment-analysis.html">Term Attainment Analysis</button><button type="button" class="secondary" id="showClassRecords" style="display:none">Back to Class Records</button></div></section><section id="embeddedManagement" class="panel hidden" aria-labelledby="embeddedManagementTitle">
+<div class="management-workspace-head"><h2 id="embeddedManagementTitle">Management Workspace</h2><button id="closeManagement" type="button" class="secondary">Back to Class Records</button></div>
+<p id="managementLoading" role="status" class="hint" hidden>Loading management tool…</p>
+<iframe id="managementFrame" title="UPS System Management" referrerpolicy="same-origin"></iframe>
+</section><nav id="adviserNavigation" class="panel hidden" aria-label="Adviser workspace"><button type="button" id="adviserClassRecord">Class Record</button> <button type="button" id="openValues">Report on Learner’s Observed Values</button></nav>
 <dialog id="studentStatusDialog" aria-labelledby="studentStatusTitle">
  <h2 id="studentStatusTitle">Student Status</h2>
  <p class="hint">Check Active to show a student in class records. Uncheck it to hide the student while keeping their records.</p>
@@ -1302,8 +1317,12 @@ function openManagementPage(filename){
  $('embeddedManagement').classList.remove('hidden');
  $('showClassRecords').style.display='';
  for(const b of document.querySelectorAll('[data-manage]'))b.setAttribute('aria-pressed',String(b.dataset.manage===filename));
- const managementUrl=filename+(filename==='consolidated-grades.html'?'?ups_ui=report-pdf-20261130':filename==='attainment-analysis.html'?'?ups_ui=attainment-breakdown-20261206':'?ups_ui=20261017c');
- if($('managementFrame').getAttribute('src')!==managementUrl)$('managementFrame').setAttribute('src',managementUrl);
+ const frame=$('managementFrame'),managementUrl=filename+'?ups_ui=management-layout-20261207';
+ frame.title=managedPages[filename];
+ if(frame.getAttribute('src')!==managementUrl){
+  $('managementLoading').hidden=false;
+  frame.setAttribute('src',managementUrl);
+ }
  $('embeddedManagement').scrollIntoView({block:'start'});
 }
 function closeManagementPage(){
@@ -1315,7 +1334,12 @@ function closeManagementPage(){
  $('managementFrame').removeAttribute('src');
  $('managementMenu').scrollIntoView({block:'start'});
 }
-document.querySelectorAll('[data-manage]').forEach(b=>b.addEventListener('click',()=>openManagementPage(b.dataset.manage)));
+$('managementFrame').addEventListener('load',()=>{$('managementLoading').hidden=true;});
+document.querySelectorAll('[data-manage]').forEach(button=>{
+ button.setAttribute('aria-controls','embeddedManagement');
+ button.setAttribute('aria-pressed','false');
+ button.addEventListener('click',()=>openManagementPage(button.dataset.manage));
+});
 $('showClassRecords').addEventListener('click',closeManagementPage);
 $('closeManagement').addEventListener('click',closeManagementPage);
 const observedValues = [
