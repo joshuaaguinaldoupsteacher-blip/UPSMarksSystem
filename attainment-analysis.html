@@ -39,8 +39,31 @@ dialog::backdrop{background:#251b3588}.dialog-title{display:flex;justify-content
 .summary ul{padding:0;list-style:none;margin:0}.summary li{font-size:12px;display:flex;align-items:center;gap:6px;margin:4px 0}
 table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}th,td{padding:7px;border-bottom:1px solid #eadff0;white-space:nowrap}
 </style>
-</head>
-<body><main>
+<style>
+@media screen{
+html{scrollbar-color:#cbb6e0 #f7f3fb}
+body.management-embedded{max-width:none;margin:0;padding:clamp(10px,2vw,22px);background:#faf7fd}
+.management-embedded .wrap,.management-embedded main{max-width:none;margin:0;padding:0}
+.management-embedded h1{font-size:clamp(20px,3vw,27px);margin:0 0 6px;color:#43206a;letter-spacing:-.025em}
+.management-embedded .panel,.management-embedded .card{box-shadow:none;border:1px solid #e4d8ef;border-radius:13px;margin:12px 0;padding:clamp(10px,2vw,18px)}
+.management-embedded .bar{gap:12px;flex-wrap:wrap}
+.management-embedded .muted,.management-embedded .sub{font-size:13px}
+.management-embedded button,.management-embedded select,.management-embedded input{max-width:100%}
+.management-embedded :is(button,select,input,a):focus-visible{outline:3px solid #9061ba;outline-offset:2px}
+.management-embedded :is(.scroll,.table-scroll){overflow:auto;border:1px solid #e4d8ef;border-radius:9px}
+.management-embedded table:not([class]) thead th{background:#f1e9f8;color:#45226a}
+.management-embedded table:not([class]) tbody tr:nth-child(even){background:#fbf8fd}
+.management-embedded .report-controls,.management-embedded .report-actions{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:end}
+.management-embedded .report-controls label{display:grid;gap:4px;font-weight:650;font-size:13px}
+.management-embedded .report-controls select{margin:0;min-width:min(160px,100%);width:auto}
+.management-embedded .report-actions{margin-top:10px}
+.management-embedded #studentCardControls{background:#f7f0fc;border:1px solid #eadcf6;border-radius:10px;margin:12px 0;padding:12px}
+.management-embedded #studentCardControls h3{margin:0 0 9px}
+.management-embedded .standalone-nav{display:none}
+}
+@media print{.report-controls,.report-actions{display:none!important}}
+</style></head>
+<body><script>if(window.self!==window.top)document.body.classList.add('management-embedded');</script><main>
 <h1>Term Attainment Analysis</h1>
 <section class="panel" aria-label="Grade attainment">
 <div class="filters">
