@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Term Attainment Analysis | UPS Marks System</title>
 <style>
-:root{font:15px system-ui,sans-serif;color:#251b35;background:#faf8fd;--above:#176553;--minimum:#3759a3;--below:#a43659;--line:#ffd240}
+:root{font:15px system-ui,sans-serif;color:#251b35;background:#faf8fd;--above:#007BFF;--minimum:#FFA500;--below:#ff2c2c;--line:#ffd240}
 *{box-sizing:border-box}body{margin:0;padding:clamp(12px,3vw,30px)}main{max-width:1400px;margin:auto}h1{margin:0 0 12px;font-size:clamp(22px,3vw,31px)}h2{margin:0;font-size:22px}
 .panel{background:white;border:1px solid #e1d7eb;border-radius:14px;padding:clamp(12px,2.5vw,22px)}
 .filters,.legend{display:flex;gap:12px 18px;flex-wrap:wrap;align-items:end}.filters label{display:grid;gap:5px;font-weight:650}
@@ -24,6 +24,10 @@ select,button{font:inherit}select,.action{border:1px solid #9a83ae;border-radius
 .stack{width:min(100%,54px);display:flex;flex-direction:column-reverse;border-radius:7px 7px 0 0;overflow:hidden;position:relative}
 .stack.empty{border:1px dashed #d9cbdf;background:#faf8fd}
 .segment{border:0;border-top:1px solid #ffffff70;padding:0;color:white;font-weight:750;cursor:pointer;min-height:0;display:grid;place-items:center}
+.segment.above,.segment.minimum,.segment.below{color:#171324}
+.breakdown{margin-top:20px}.breakdown h2{margin-bottom:6px}
+.breakdown th{background:#f3eef8}.breakdown td:not(:first-child),.breakdown th:not(:first-child){text-align:right}
+.breakdown .level{font-weight:700}
 .segment:hover{filter:brightness(1.23)}.segment:focus-visible{outline-offset:-3px;z-index:3}
 .sublabels{display:flex;justify-content:center;gap:4px;font-size:11px;color:#463657;min-height:30px}
 .sublabels span{width:min(100%,54px);overflow-wrap:anywhere}
@@ -51,6 +55,11 @@ table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}th,td{p
 <p class="meta" id="method"></p>
 <p id="status" role="status">Loading scores…</p>
 <div class="scroll" id="chart"></div>
+<section class="breakdown" id="breakdown" hidden aria-labelledby="breakdownTitle">
+<h2 id="breakdownTitle">Attainment Breakdown</h2>
+<p class="meta">Indicative levels apply the inspection framework’s group thresholds to the school’s score bands.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Grade</th><th scope="col">Group</th><th scope="col">Students scored</th><th scope="col">Above %</th><th scope="col">Minimum %</th><th scope="col">Below %</th><th scope="col">At or above minimum %</th><th scope="col">Attainment level</th></tr></thead><tbody id="breakdownRows"></tbody></table></div>
+</section>
 </section>
 </main>
 <dialog id="students" aria-labelledby="detailTitle">
@@ -93,8 +102,25 @@ function openDetails(title,students){
  }
  $('students').showModal();
 }
+function attainmentLevel(above,minimum,total){
+ if(!total)return 'No scores';
+ if(4*(above+minimum)<3*total)return 'Weak';
+ if(4*above>=3*total)return 'Outstanding';
+ if(100*above>=61*total)return 'Very Good';
+ if(2*above>=total)return 'Good';
+ return 'Acceptable';
+}
+function appendBreakdown(grade,group,counts,total){
+ const row=$('breakdownRows').insertRow();
+ const percent=count=>total?(100*count/total).toFixed(2)+'%':'—';
+ const cells=['Grade '+grade,group,total,...counts.map(percent),percent(counts[0]+counts[1]),attainmentLevel(counts[0],counts[1],total)];
+ for(const value of cells)row.insertCell().textContent=value;
+ row.lastElementChild.className='level';
+}
 function render(){
  $('chart').replaceChildren();
+ $('breakdownRows').replaceChildren();
+ $('breakdown').hidden=loading||!rows.length;
  if(loading||!rows.length)return;
  const mode=$('compare').value;
  let groups=mode==='gender'?['Male','Female']:mode==='arab'?['Arab','Non-Arab']:['All'];
@@ -113,8 +139,10 @@ function render(){
    const selected=mode?students.filter(row=>groups.slice(0,2).includes(display(row[mode]))?display(row[mode])===group:group==='Not recorded'):students;
    const stack=node('div',null,'stack'+(selected.length?'':' empty'));
    if(!selected.length)stack.title='No scored students';
-   for(const [key,title] of bands){
-    const included=selected.filter(row=>row.band===key);
+   const eligible=bands.map(([key])=>selected.filter(row=>row.band===key));
+   appendBreakdown(grade,group,eligible.map(list=>list.length),selected.length);
+   for(const [index,[key,title]] of bands.entries()){
+    const included=eligible[index];
     if(!included.length)continue;
     const share=100*included.length/selected.length;
     const button=node('button',share>=10?share.toFixed(0)+'%':'','segment '+key);
