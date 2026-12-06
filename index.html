@@ -1004,7 +1004,7 @@ function renderInitialAttainment(exams,total){
   const met=count-below,ratio=count?100*met/count:0,aboveRate=count?100*above/count:0;
   const level=!count?'No scores yet':ratio<75?'Weak':aboveRate<50?'Acceptable':aboveRate<=60?'Good':aboveRate<=74?'Very Good':'Outstanding';
   const row=body.insertRow();
-  for(const value of [code==='TERM_EXAM'?'Term Exam':code,count+' / '+total,below,met,above,count?ratio.toFixed(2)+'%':'—',level])row.append(node('td',String(value)));
+  for(const value of [code==='TERM_EXAM'?'Term Exam':code,count+' / '+total,below,met,above,count?ratio.toFixed(0)+'%':'—',level])row.append(node('td',String(value)));
  }
  host.append(table);
  $('attainmentNotice').textContent='Provisional attainment uses valid scores entered for each exam. Blank scores are excluded. Minimum Expectations includes the Above Expectations group.';
@@ -1319,7 +1319,7 @@ function openManagementPage(filename){
  $('embeddedManagement').classList.remove('hidden');
  $('showClassRecords').style.display='';
  for(const b of document.querySelectorAll('[data-manage]'))b.setAttribute('aria-pressed',String(b.dataset.manage===filename));
- const frame=$('managementFrame'),managementUrl=filename+'?ups_ui=management-layout-20261207';
+ const frame=$('managementFrame'),managementUrl=filename+(filename==='attainment-analysis.html'?'?ups_ui=whole-attainment-20261207':'?ups_ui=management-layout-20261207');
  frame.title=managedPages[filename];
  if(frame.getAttribute('src')!==managementUrl){
   $('managementLoading').hidden=false;
