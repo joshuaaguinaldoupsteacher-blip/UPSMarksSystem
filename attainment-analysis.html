@@ -105,7 +105,7 @@ function openDetails(title,students){
  $('studentRows').replaceChildren();
  for(const student of students){
   const tr=$('studentRows').insertRow();
-  for(const value of [student.name,student.section,Number(student.percent).toFixed(2)+'%',student.subjects,...fields.map(([key])=>display(student[key]))])tr.insertCell().textContent=value;
+  for(const value of [student.name,student.section,Number(student.percent).toFixed(0)+'%',student.subjects,...fields.map(([key])=>display(student[key]))])tr.insertCell().textContent=value;
  }
  $('summaries').replaceChildren();
  for(const [key,label] of fields){
@@ -117,7 +117,7 @@ function openDetails(title,students){
    const color=colors[i%colors.length],percentage=100*count/students.length;
    stops.push(color+' '+offset+'% '+(offset+percentage)+'%');offset+=percentage;
    const item=node('li'),swatch=node('i',null,'swatch');swatch.style.background=color;
-   item.append(swatch,document.createTextNode(value+' · '+count+' ('+percentage.toFixed(1)+'%)'));list.append(item);
+   item.append(swatch,document.createTextNode(value+' · '+count+' ('+percentage.toFixed(0)+'%)'));list.append(item);
   });
   circle.style.background='conic-gradient('+stops.join(',')+')';
   circle.setAttribute('aria-hidden','true');circle.append(node('span',students.length));
@@ -135,7 +135,7 @@ function attainmentLevel(above,minimum,total){
 }
 function appendBreakdown(grade,group,counts,total){
  const row=$('breakdownRows').insertRow();
- const percent=count=>total?(100*count/total).toFixed(2)+'%':'—';
+ const percent=count=>total?(100*count/total).toFixed(0)+'%':'—';
  const cells=['Grade '+grade,group,total,...counts.map(percent),percent(counts[0]+counts[1]),attainmentLevel(counts[0],counts[1],total)];
  for(const value of cells)row.insertCell().textContent=value;
  row.lastElementChild.className='level';
@@ -171,7 +171,7 @@ function render(){
     const button=node('button',share>=10?share.toFixed(0)+'%':'','segment '+key);
     button.type='button';button.style.flex='0 0 '+share+'%';
     const description='Grade '+grade+(mode?' · '+group:'')+' · '+title;
-    button.title=description+' · '+included.length+'/'+selected.length+' ('+share.toFixed(1)+'%)';
+    button.title=description+' · '+included.length+'/'+selected.length+' ('+share.toFixed(0)+'%)';
     button.setAttribute('aria-label',button.title);
     button.onclick=()=>openDetails(description,included);
     stack.append(button);
@@ -179,7 +179,7 @@ function render(){
    bars.append(stack);
    const reached=selected.filter(row=>row.band!=='below').length;
    const label=node('span',mode?(shortGroup[group]||group)+' ('+selected.length+')':selected.length+' scored');
-   label.title=selected.length?(100*reached/selected.length).toFixed(1)+'% at or above minimum':'No scored students';
+   label.title=selected.length?(100*reached/selected.length).toFixed(0)+'% at or above minimum':'No scored students';
    labels.append(label);
   }
   gradeNode.append(bars,node('h3','Grade '+grade),labels);plot.append(gradeNode);
