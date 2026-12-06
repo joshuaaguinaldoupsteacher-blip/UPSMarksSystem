@@ -3,14 +3,37 @@
 <title>UPS Marks · Teacher Accounts</title>
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#30243c;background:#f6f2fa}*{box-sizing:border-box}body{margin:0}.wrap{max-width:1040px;margin:30px auto;padding:0 18px}.panel{background:white;border:1px solid #e5dcec;border-radius:16px;padding:22px;margin:18px 0;box-shadow:0 8px 30px #4c28600b}h1{color:#562482;font-size:26px;margin:0}h2{margin:0 0 12px;font-size:19px;color:#562482}.muted{color:#796e84;font-size:13px}label{display:block;margin:12px 0 5px;font-weight:650;font-size:13px}input{width:100%;padding:12px;border:1px solid #d7c6e4;border-radius:9px;font:inherit}button{padding:10px 15px;background:#653093;color:white;border:0;border-radius:9px;cursor:pointer;font-weight:650}button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#eee7f5;color:#53257a}.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hidden{display:none}.notice{background:#fff8eb;padding:12px;border-radius:9px;font-size:13px;color:#74502c}.error{color:#a21a37}.success{color:#28764d}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:12px 10px;border-bottom:1px solid #eee5f3;text-align:left}th{color:#603185;background:#f8f3fc}.scroll{overflow:auto}.pass{font-family:ui-monospace,monospace;font-size:19px;word-break:break-all;background:#f5f1fb;padding:12px;border:1px dashed #916bbb;border-radius:8px}.pill{padding:4px 8px;border-radius:99px;background:#f0e7f8;font-size:12px}#login{max-width:440px;margin:11vh auto}@media(max-width:650px){td,th{padding:10px 6px;font-size:12px}}
-</style></head><body><main class="wrap">
+</style><style>
+@media screen{
+html{scrollbar-color:#cbb6e0 #f7f3fb}
+body.management-embedded{max-width:none;margin:0;padding:clamp(10px,2vw,22px);background:#faf7fd}
+.management-embedded .wrap,.management-embedded main{max-width:none;margin:0;padding:0}
+.management-embedded h1{font-size:clamp(20px,3vw,27px);margin:0 0 6px;color:#43206a;letter-spacing:-.025em}
+.management-embedded .panel,.management-embedded .card{box-shadow:none;border:1px solid #e4d8ef;border-radius:13px;margin:12px 0;padding:clamp(10px,2vw,18px)}
+.management-embedded .bar{gap:12px;flex-wrap:wrap}
+.management-embedded .muted,.management-embedded .sub{font-size:13px}
+.management-embedded button,.management-embedded select,.management-embedded input{max-width:100%}
+.management-embedded :is(button,select,input,a):focus-visible{outline:3px solid #9061ba;outline-offset:2px}
+.management-embedded :is(.scroll,.table-scroll){overflow:auto;border:1px solid #e4d8ef;border-radius:9px}
+.management-embedded table:not([class]) thead th{background:#f1e9f8;color:#45226a}
+.management-embedded table:not([class]) tbody tr:nth-child(even){background:#fbf8fd}
+.management-embedded .report-controls,.management-embedded .report-actions{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:end}
+.management-embedded .report-controls label{display:grid;gap:4px;font-weight:650;font-size:13px}
+.management-embedded .report-controls select{margin:0;min-width:min(160px,100%);width:auto}
+.management-embedded .report-actions{margin-top:10px}
+.management-embedded #studentCardControls{background:#f7f0fc;border:1px solid #eadcf6;border-radius:10px;margin:12px 0;padding:12px}
+.management-embedded #studentCardControls h3{margin:0 0 9px}
+.management-embedded .standalone-nav{display:none}
+}
+@media print{.report-controls,.report-actions{display:none!important}}
+</style></head><body><script>if(window.self!==window.top)document.body.classList.add('management-embedded');</script><main class="wrap">
 <section id="login" class="panel"><h1>UPS Marks System</h1><p class="muted">Super Admin · Teacher Account Management</p><label for="email">School email</label><input type="email" id="email" autocomplete="username"><label for="password">Password</label><input type="password" id="password" autocomplete="current-password"><div style="margin-top:16px"><button id="signIn">Sign in</button></div><p id="loginMessage" role="status"></p></section>
 <section id="workspace" class="hidden">
 <div class="bar"><div><h1>Teacher Account Management</h1><p class="muted">UPS School Marks System · Staff Account Management</p></div><div class="row"><button id="reload" class="secondary">Refresh list</button><button id="signOut" class="secondary">Sign out</button></div></div>
 <div class="panel"><h2>Teacher access</h2><div class="notice">Resetting a teacher's password immediately replaces their previous password. Share the temporary password privately; the teacher must change it at first sign-in. Avoid resetting an account while its owner is working.</div><p id="status" role="status"></p><div class="scroll"><table><thead><tr><th>Teacher</th><th>School email</th><th>Password status</th><th>Action</th></tr></thead><tbody id="teachers"></tbody></table></div></div>
 <div class="panel"><h2>Bulk initial password setup</h2><p class="muted">Super Admin only. Set the same temporary password for all 25 teachers. This immediately invalidates their old passwords and requires each teacher to change the password before accessing grades. Administrator passwords remain unchanged.</p><button type="button" id="bulkResetTeachers">Reset all 25 teachers to shared initial password</button><p id="bulkResetStatus" role="status"></p></div>
 <div id="resultPanel" class="panel hidden"><h2>New temporary password</h2><p id="issuedFor"></p><div class="pass" id="temporaryPassword"></div><div class="row" style="margin-top:12px"><button id="copyPassword">Copy password</button><button class="secondary" id="hidePassword">Hide password</button></div><p class="muted">This password is displayed only in this result. It is not stored by this page. Share it through a private, secure channel.</p></div>
-<p class="muted"><a href="index.html">Return to UPS class records</a></p>
+<p class="muted standalone-nav"><a href="index.html">Return to UPS class records</a></p>
 </section></main>
 <dialog id="accountConfirm" style="border:1px solid #dfcfe9;border-radius:17px;padding:24px;width:min(460px,92vw);box-shadow:0 24px 70px #24113455;color:#39264a"><h2 style="color:#5b2a83;margin-top:0">Confirm account action</h2><p id="accountConfirmMessage" style="white-space:pre-wrap;line-height:1.6"></p><div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px"><button type="button" id="accountCancel" class="secondary">Cancel</button><button type="button" id="accountProceed">Continue</button></div></dialog><script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
