@@ -13,10 +13,33 @@ table tbody tr.review-reopened,table tbody tr.review-reopened td{background:#f7f
 .review-dialog p{line-height:1.6;color:#60546a}.review-dialog textarea{min-height:112px;resize:vertical}
 .review-dialog .dialog-error{color:#a5223c;min-height:19px;font-size:12px}
 .review-dialog .dialog-buttons{display:flex;justify-content:flex-end;gap:9px;margin-top:16px}
-.review-dialog .dialog-warning{background:#fff4dc;border-radius:8px;padding:9px 11px;font-size:13px;color:#795014}</style></head><body><div class="wrap">
+.review-dialog .dialog-warning{background:#fff4dc;border-radius:8px;padding:9px 11px;font-size:13px;color:#795014}</style><style>
+@media screen{
+html{scrollbar-color:#cbb6e0 #f7f3fb}
+body.management-embedded{max-width:none;margin:0;padding:clamp(10px,2vw,22px);background:#faf7fd}
+.management-embedded .wrap,.management-embedded main{max-width:none;margin:0;padding:0}
+.management-embedded h1{font-size:clamp(20px,3vw,27px);margin:0 0 6px;color:#43206a;letter-spacing:-.025em}
+.management-embedded .panel,.management-embedded .card{box-shadow:none;border:1px solid #e4d8ef;border-radius:13px;margin:12px 0;padding:clamp(10px,2vw,18px)}
+.management-embedded .bar{gap:12px;flex-wrap:wrap}
+.management-embedded .muted,.management-embedded .sub{font-size:13px}
+.management-embedded button,.management-embedded select,.management-embedded input{max-width:100%}
+.management-embedded :is(button,select,input,a):focus-visible{outline:3px solid #9061ba;outline-offset:2px}
+.management-embedded :is(.scroll,.table-scroll){overflow:auto;border:1px solid #e4d8ef;border-radius:9px}
+.management-embedded table:not([class]) thead th{background:#f1e9f8;color:#45226a}
+.management-embedded table:not([class]) tbody tr:nth-child(even){background:#fbf8fd}
+.management-embedded .report-controls,.management-embedded .report-actions{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:end}
+.management-embedded .report-controls label{display:grid;gap:4px;font-weight:650;font-size:13px}
+.management-embedded .report-controls select{margin:0;min-width:min(160px,100%);width:auto}
+.management-embedded .report-actions{margin-top:10px}
+.management-embedded #studentCardControls{background:#f7f0fc;border:1px solid #eadcf6;border-radius:10px;margin:12px 0;padding:12px}
+.management-embedded #studentCardControls h3{margin:0 0 9px}
+.management-embedded .standalone-nav{display:none}
+}
+@media print{.report-controls,.report-actions{display:none!important}}
+</style></head><body><script>if(window.self!==window.top)document.body.classList.add('management-embedded');</script><div class="wrap">
 <section id="login" class="panel"><h1>UPS Grade Approvals</h1><p class="sub">Authorized Admin and Super Admin</p><label for="email">School email</label><input id="email" type="email" autocomplete="username"><label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password"><p><button id="signIn">Sign in</button></p><p id="loginStatus" role="status"></p></section>
 <section id="workspace" class="hidden"><div class="bar"><div><h1>Grade Submission Review</h1><p class="sub">Review submitted records, approve final grades, or reopen with a documented reason.</p></div><div class="actions"><button class="secondary" id="refresh">Refresh records</button><button class="secondary" id="signOut">Sign out</button></div></div>
-<div id="marksPanel" class="panel hidden"><div class="bar"><h2 id="marksTitle">Submitted Class Marks</h2><button id="closeMarks" type="button" class="secondary">Close Marks</button></div><p class="sub">Read-only marks stored in Supabase for this submission.</p><p id="marksStatus" role="status"></p><div class="scroll" id="marksGrid"></div></div><div class="panel"><p class="sub"><strong>Finalization:</strong> Approval securely stores calculated Term Grades in the same transaction for supported subjects. MAPE approval finalizes the three component Term Grades (Music, Arts, and PE) and their rounded Term Grade. The separate annual MAPE grade requires all nine component-term results. Review the marks before approving.</p><p class="sub">Approving a submission keeps the grade record locked. Reopening allows the assigned teacher to correct and resubmit it. Approval requires the complete assessment and score checks to pass.</p><p id="notice" role="status"></p><div class="scroll"><table><thead><tr><th>Class</th><th>Subject</th><th>Period</th><th>Status</th><th>Submitted</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div></div><p><a href="index.html">Class Records</a> · <a href="teacher-accounts.html">Teacher Accounts</a></p></section>
+<div id="marksPanel" class="panel hidden"><div class="bar"><h2 id="marksTitle">Submitted Class Marks</h2><button id="closeMarks" type="button" class="secondary">Close Marks</button></div><p class="sub">Read-only marks stored in Supabase for this submission.</p><p id="marksStatus" role="status"></p><div class="scroll" id="marksGrid"></div></div><div class="panel"><p class="sub"><strong>Finalization:</strong> Approval securely stores calculated Term Grades in the same transaction for supported subjects. MAPE approval finalizes the three component Term Grades (Music, Arts, and PE) and their rounded Term Grade. The separate annual MAPE grade requires all nine component-term results. Review the marks before approving.</p><p class="sub">Approving a submission keeps the grade record locked. Reopening allows the assigned teacher to correct and resubmit it. Approval requires the complete assessment and score checks to pass.</p><p id="notice" role="status"></p><div class="scroll"><table><thead><tr><th>Class</th><th>Subject</th><th>Period</th><th>Status</th><th>Submitted</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div></div><p class="standalone-nav"><a href="index.html">Class Records</a> · <a href="teacher-accounts.html">Teacher Accounts</a></p></section>
 </div><dialog id="reviewDialog" class="review-dialog" aria-labelledby="dialogTitle"><div class="review-dialog-inner"><h2 id="dialogTitle">Confirm action</h2><p id="dialogMessage"></p><p id="dialogSandbox" class="dialog-warning hidden">TEST CLASS — Sandbox record</p><label id="dialogReasonLabel" class="hidden" for="dialogReason">Reason for reopening (10–500 characters)</label><textarea id="dialogReason" class="hidden" maxlength="500" placeholder="Explain why this submission needs correction"></textarea><p id="dialogError" class="dialog-error" role="alert"></p><div class="dialog-buttons"><button type="button" class="secondary" id="dialogCancel">Cancel</button><button type="button" id="dialogConfirm">Confirm</button></div></div></dialog><script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const db=createClient('https://gbrxtfrpthcgbfluriod.supabase.co','sb_publishable_vI2aQgqrBcWqwGcpkATnlA_fUZT4GaK',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
