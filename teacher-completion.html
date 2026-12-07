@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teacher Completion Ranking | UPS Marks</title>
+<style>
+:root{font:15px system-ui,sans-serif;color:#30233f;background:#faf7fd}*{box-sizing:border-box}body{margin:0;padding:clamp(12px,2vw,24px)}main{max-width:1500px;margin:auto}
+h1,h2{color:#48216e;margin:0 0 8px}h1{font-size:clamp(22px,3vw,31px)}h2{font-size:19px}.hint{color:#59496a;font-size:13px;margin:8px 0}
+.panel{background:white;border:1px solid #e6d9ef;border-radius:14px;padding:clamp(10px,2vw,18px)}.filters{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:10px 0}.filters label{display:grid;gap:4px;font-weight:650}
+button,select{font:inherit;padding:7px 10px;border:1px solid #a88bbd;border-radius:7px;background:white;color:inherit}button{background:#62328d;color:white;border-color:#62328d;cursor:pointer;font-weight:650}button:focus-visible,select:focus-visible{outline:3px solid #a65fe3;outline-offset:2px}
+.scroll{overflow:auto;border:1px solid #e8dcf0;border-radius:9px}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:8px 10px;border-bottom:1px solid #efe6f4;white-space:nowrap}thead th{background:#f0e8f8;color:#48216e}tbody tr:last-child>*{border-bottom:0}tbody tr:nth-child(even){background:#fcf9fe}.numeric{text-align:right;font-variant-numeric:tabular-nums}.progress{color:#48216e;font-weight:750}.done{color:#146148;font-weight:750}
+dialog{width:min(1080px,calc(100% - 20px));border:1px solid #e1cfee;border-radius:14px;color:inherit;max-height:85vh;overflow:auto}dialog::backdrop{background:#26163788}.dialog-head{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:10px}
+</style></head><body><main>
+<h1>Teacher Completion Ranking</h1>
+<section class="panel" aria-label="Teacher completion">
+<p class="hint">Completion is the share of assigned class-subject records with all required academic assessments set up and all student scores saved. Score-cell totals show progress for assessments already set up. Submission status appears in the assignment details.</p>
+<div class="filters"><label>Term<select id="term"><option value="TERM_1">Term 1</option><option value="TERM_2">Term 2</option><option value="TERM_3">Term 3</option></select></label><button type="button" id="refresh">Refresh</button></div>
+<p id="status" role="status">Loading completion…</p>
+<div class="scroll"><table><thead><tr><th scope="col">Rank</th><th scope="col">Teacher</th><th scope="col" class="numeric">Assigned records</th><th scope="col" class="numeric">Completed records</th><th scope="col" class="numeric">Completion</th><th scope="col" class="numeric">Saved score cells</th><th scope="col">Details</th></tr></thead><tbody id="ranking"></tbody></table></div>
+<p class="hint">Ties share a rank. Records with no enrolled students appear in details and are excluded from the percentage.</p>
+</section></main>
+<dialog id="details" aria-labelledby="detailTitle"><div class="dialog-head"><h2 id="detailTitle"></h2><form method="dialog"><button type="submit">Close</button></form></div><p id="detailNote" class="hint"></p><div class="scroll"><table><thead><tr><th scope="col">Class</th><th scope="col">Subject / group</th><th scope="col">Students</th><th scope="col">Saved score cells</th><th scope="col">Completion</th><th scope="col">Submission</th></tr></thead><tbody id="recordRows"></tbody></table></div></dialog>
+<script type="module">
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';const db=createClient('https://gbrxtfrpthcgbfluriod.supabase.co','sb_publishable_vI2aQgqrBcWqwGcpkATnlA_fUZT4GaK',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}),$=id=>document.getElementById(id);
+let request=0;
+function cell(row,value,style=''){
+ const td=row.insertCell();
+ td.textContent=value;
+ if(style)td.className=style;
+ return td;
+}
+function showDetails(teacher){
+ $('detailTitle').textContent=teacher.name||'Teacher';
+ $('detailNote').textContent=teacher.records.length?teacher.completed+' of '+teacher.assigned+' eligible records complete':'No assigned class records for this term.';
+ const body=$('recordRows');
+ body.replaceChildren();
+ for(const record of teacher.records){
+  const row=body.insertRow();
+  cell(row,'Grade '+record.grade+' · '+record.section);
+  cell(row,record.subject+(record.group_name?' · '+record.group_name:''));
+  cell(row,record.students,'numeric');
+  cell(row,record.expected?record.scored+' / '+record.expected:'—','numeric');
+  cell(row,record.completion,record.completion==='Complete'?'done':'');
+  cell(row,record.submission.charAt(0).toUpperCase()+record.submission.slice(1));
+ }
+ $('details').showModal();
+}
+function render(teachers){
+ const body=$('ranking');
+ body.replaceChildren();
+ let last=null,rank=0;
+ teachers.forEach((teacher,index)=>{
+  const row=body.insertRow();
+  if(teacher.assigned&&(!last||teacher.completed*last.assigned!==last.completed*teacher.assigned))rank=index+1;
+  if(teacher.assigned)last=teacher;
+  cell(row,teacher.assigned?rank:'—');
+  const name=document.createElement('th');
+  name.scope='row';name.textContent=teacher.name||'Unnamed teacher';row.append(name);
+  cell(row,teacher.assigned,'numeric');
+  cell(row,teacher.completed,'numeric');
+  const percentage=teacher.assigned?100*teacher.completed/teacher.assigned:null;
+  const label=percentage===null?'—':new Intl.NumberFormat(undefined,{maximumFractionDigits:1}).format(percentage)+'%';
+  cell(row,label,'numeric progress');
+  const saved=teacher.records.reduce((sum,r)=>sum+Number(r.scored),0);
+  const expected=teacher.records.reduce((sum,r)=>sum+Number(r.expected),0);
+  cell(row,expected?saved+' / '+expected:'—','numeric');
+  const button=document.createElement('button');
+  button.type='button';button.textContent='View assignments';
+  button.setAttribute('aria-label','View assignments for '+name.textContent);
+  button.onclick=()=>showDetails(teacher);
+  row.insertCell().append(button);
+ });
+}
+async function load(){
+ const ticket=++request;
+ $('ranking').replaceChildren();
+ $('status').textContent='Loading completion…';
+ try{
+  const {data,error}=await db.rpc('ups_admin_teacher_completion_v1',{p_term:$('term').value});
+  if(ticket!==request)return;
+  if(error)throw error;
+  render(data);
+  $('status').textContent=data.length?data.length+' active teachers · '+data.filter(t=>t.assigned).length+' ranked':'No active teacher accounts found.';
+ }catch(error){
+  if(ticket===request)$('status').textContent='Could not load completion. '+error.message;
+ }
+}
+$('term').onchange=load;
+$('refresh').onclick=load;
+void load();
+</script></body></html>
