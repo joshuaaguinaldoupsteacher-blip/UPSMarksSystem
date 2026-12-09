@@ -2232,23 +2232,30 @@ async function saveEntireClassRecord(){
    savedAssessments=fresh.data;saved++;
   }
   const available=new Map(savedAssessments.filter(a=>(!isMape()||a.mape_component_code===component)&&a.active!==false&&a.assessment_active!==false).map(a=>[a.assessment_code,a]));
+  const snapshot=currentSnapshot(),edits=[];
   for(const [entryKey,item] of scoreEntries){
-   const assessment=available.get(item.slot),prior=currentSnapshot()[entryKey];
+   const assessment=available.get(item.slot),prior=snapshot[entryKey];
    if(!assessment){errors.push(item.slot+' is not activated/saved');continue;}
    if(prior?.assessment_id&&!prior.updated_at){errors.push(item.slot+' has no saved timestamp; reload before editing');continue;}
-   if(item.score===null){
-    if(!prior){delete pending[entryKey];continue;}
-    const cleared=await client.rpc('ups_clear_score_checked_v1',{
-     p_student_subject_enrollment_id:item.student_id,p_assessment_id:prior.assessment_id||assessment.assessment_id,
-     p_expected_updated_at:prior.updated_at
-    });
-    if(cleared.error){errors.push(item.slot+' (clear): '+cleared.error.message);continue;}
-    delete currentSnapshot()[entryKey];delete pending[entryKey];saved++;continue;
-   }
-   const response=await client.rpc('ups_save_score_checked_v1',{p_student_subject_enrollment_id:item.student_id,p_assessment_id:assessment.assessment_id,p_score:item.score,p_expected_exists:!!prior,p_expected_updated_at:prior?.updated_at??null});
-   if(response.error){errors.push(item.slot+': '+response.error.message);continue;}
-   currentSnapshot()[entryKey]={assessment_id:assessment.assessment_id,updated_at:response.data?.updated_at??null,score:item.score};
-   delete pending[entryKey];saved++;
+   if(item.score===null&&!prior){if(pending[entryKey]===item)delete pending[entryKey];continue;}
+   edits.push({entryKey,item,payload:{
+    assessment:item.score===null?(prior.assessment_id||assessment.assessment_id):assessment.assessment_id,
+    enrollment:item.student_id,score:item.score,expected_exists:!!prior,expected_at:prior?.updated_at??null
+   }});
+  }
+  for(let offset=0;offset<edits.length;offset+=10){
+   const batch=edits.slice(offset,offset+10);
+   const response=await client.rpc('ups_save_score_batch_v1',{p_offering:offer,p_edits:batch.map(edit=>edit.payload)});
+   if(response.error)throw Error(response.error.message);
+   if(!Array.isArray(response.data)||response.data.length!==batch.length)throw Error('Unexpected score-save result');
+   batch.forEach(({entryKey,item,payload},index)=>{
+    const result=response.data[index];
+    if(result.error){errors.push(item.slot+': '+result.error);return;}
+    if(item.score===null)delete snapshot[entryKey];
+    else snapshot[entryKey]={assessment_id:payload.assessment,updated_at:result.data?.updated_at??null,score:item.score};
+    if(pending[entryKey]===item)delete pending[entryKey];
+    saved++;
+   });
   }
   for(const [id,score] of behEntries){
    const prior=generalBehaviourRows.get(id);
@@ -2257,6 +2264,8 @@ async function saveEntireClassRecord(){
    delete bPending[id];saved++;
   }
   if(errors.length){message('status','Saved '+saved+' item(s), but '+errors.length+' could not be saved: '+errors.slice(0,2).join(' | ')+'. Unsaved entries are retained.',true);return;}
+  if(Object.keys(pending).length||Object.keys(bPending).length){message('status','Saved '+saved+' change(s). New edits remain unsaved.');return;}
+  if(recordKey()!==key)return;
   delete localRecords[key];delete recordSnapshots[key];delete pendingScores[key];delete pendingBehaviour[behaviourKey()];
   message('status','Saved '+saved+' change(s) to Supabase. Reloading your saved record…');
   await loadClassRecord();
