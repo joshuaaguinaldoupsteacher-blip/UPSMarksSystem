@@ -1235,6 +1235,8 @@ async function loadSpecialRecord(){
 async function saveSpecialRecord(){
  if(specialBusy||!specialCache)return;
  const {groupId,period,g,setup}=specialCache;if($('offering').value!=='SPECIAL:'+groupId||$('term').value!==period)return;
+ if(classRecordLocked)return;
+ const skipped=discardEmptySpecialColumns(setup);
  const configs=[],scores=[],behaviours=[];
  for(const x of $('specialTable').querySelectorAll('input[data-setup]')){
   const code=x.dataset.setup,maxEl=$('specialTable').querySelector('input[data-perfect="'+code+'"]'),max=Number(maxEl.value),old=setup.get(code);
@@ -1248,8 +1250,8 @@ async function saveSpecialRecord(){
   scores.push(x);
  }
  for(const x of $('specialTable').querySelectorAll('input[data-behaviour]'))if(x.value.trim()!==String(x.dataset.original??'')){if(x.value.trim()!==''&&(!Number.isFinite(Number(x.value))||Number(x.value)<0||Number(x.value)>100)){$('specialStatus').textContent='Invalid Behaviour score.';return;}behaviours.push(x);}
- if(!configs.length&&!scores.length&&!behaviours.length){$('specialStatus').textContent='No unsaved changes.';return;}
- if(!await upsConfirm(`Save ${configs.length} assessment settings, ${scores.length} academic scores, ${behaviours.length} Behaviour scores?`))return;
+ if(!configs.length&&!scores.length&&!behaviours.length){$('specialStatus').textContent=skipped?'Empty unused assessment columns were unchecked. No other changes to save.':'No unsaved changes.';return;}
+ if(!await upsConfirm((skipped?'Completely empty new columns will remain unchecked. ':'')+`Save ${configs.length} assessment settings, ${scores.length} academic scores, ${behaviours.length} Behaviour scores?`))return;
  specialBusy=true;$('specialSave').disabled=true;let saved=0,errors=[];
  try{
   for(const c of configs){const r=await client.rpc('ups_save_specialized_slot_v1',{p_group_id:groupId,p_period_code:period,p_component_code:c.component,p_assessment_code:c.code,p_enabled:c.enabled,p_max_score:c.max});if(r.error){errors.push(c.code+': '+r.error.message);continue;}saved++;}
@@ -2063,6 +2065,48 @@ function hydrateAllMapeComponents(){
   pendingScores[key]={};
  }
 }
+// A newly enabled, entirely empty assessment is only a local draft.
+function emptyDraftValue(value){return String(value??'').trim()==='';}
+function discardEmptyGeneralColumns(){
+ const mape=isMape(),prefix=$('offering').value+'|'+$('term').value+'|',components=mape?['MUSIC','ARTS','PE']:['GENERAL'];
+ const records=components.map(component=>({component,rec:localRecords[prefix+component]})).filter(x=>x.rec);
+ const canDiscard=(entry,slot)=>{
+  const setting=entry.rec.settings[slot.code];
+  if(!setting.used||slotIsFixed(slot)||!emptyDraftValue(setting.max))return false;
+  const existing=savedAssessments.some(a=>a.assessment_code===slot.code&&(!mape||a.mape_component_code===entry.component));
+  if(existing)return false;
+  if(Object.values(entry.rec.scores||{}).some(row=>!emptyDraftValue(row[slot.code])))return false;
+  if(Object.values(pendingScores[prefix+entry.component]||{}).some(item=>item.slot===slot.code))return false;
+  if(Object.keys(recordSnapshots[prefix+entry.component]||{}).some(key=>key.endsWith('|'+slot.code)))return false;
+  return true;
+ };
+ let skipped=0;
+ for(const slot of slots){
+  if(mape&&sharedMapeExamCodes.has(slot.code)){
+   const enabled=records.filter(entry=>entry.rec.settings[slot.code].used);
+   const anySaved=savedAssessments.some(a=>a.assessment_code===slot.code&&components.includes(a.mape_component_code));
+   if(!anySaved&&enabled.length&&enabled.every(entry=>canDiscard(entry,slot))&&records.every(entry=>emptyDraftValue(entry.rec.settings[slot.code].max)&&!Object.values(entry.rec.scores||{}).some(row=>!emptyDraftValue(row[slot.code]))&&!Object.values(pendingScores[prefix+entry.component]||{}).some(item=>item.slot===slot.code))){
+    for(const entry of enabled){entry.rec.settings[slot.code].used=false;entry.rec.settings[slot.code].max='';skipped++;}
+   }
+  }else for(const entry of records)if(canDiscard(entry,slot)){
+   entry.rec.settings[slot.code].used=false;entry.rec.settings[slot.code].max='';skipped++;
+  }
+ }
+ if(skipped){resetValidationResult();render();}
+ return skipped;
+}
+function discardEmptySpecialColumns(setup){
+ const table=$('specialTable');let skipped=0;
+ for(const check of table.querySelectorAll('input[data-setup]:checked')){
+  const code=check.dataset.setup,max=table.querySelector('input[data-perfect="'+code+'"]');
+  if(setup.has(code)||!max||max.validity.badInput||!emptyDraftValue(max.value))continue;
+  const cells=[...table.querySelectorAll('input[data-score-slot="'+code+'"]')];
+  if(cells.some(cell=>!emptyDraftValue(cell.value)||!emptyDraftValue(cell.dataset.original)||!emptyDraftValue(cell.dataset.timestamp)))continue;
+  check.checked=false;check.dispatchEvent(new Event('change',{bubbles:true}));skipped++;
+ }
+ if(skipped)updateSpecialPendingBadge();
+ return skipped;
+}
 function buildSlots(){const payload={};for(const s of slots){const st=record().settings[s.code],active=slotIsFixed(s)||!!st.used;payload[s.code]={active};if(active&&goodMax(st.max))payload[s.code].max_score=Number(st.max);}return payload;}
 async function saveMapeAssessmentSetup(){
  if(failedLoad||!client||!isMape())return;
@@ -2070,6 +2114,7 @@ async function saveMapeAssessmentSetup(){
  if(Object.keys(pendingScores).some(k=>k.startsWith(prefix)&&Object.keys(pendingScores[k]||{}).length)){
   message('status','Save or discard all pending Music, Arts and PE score edits before changing assessment settings.',true);return;
  }
+ discardEmptyGeneralColumns();
  const desired=record().settings;
  const existing=new Map(savedAssessments.filter(a=>a.mape_component_code===part()).map(a=>[a.assessment_code,a]));
  const changes=[],creations=[];
@@ -2126,6 +2171,7 @@ async function saveAssessmentSetup(){
  if(failedLoad||!client){message('status','Assessment setup cannot be saved because the class record or login did not load successfully. Reload the class record and check the error above.',true);return;}
  const offer=$('offering').value,term=$('term').value;
  // Allow assessment setup before pending scores: scores need saved assessment IDs.
+ discardEmptyGeneralColumns();
  if(!await upsConfirm('Save assessment configuration for this class and grading period? This changes real Supabase assessment records.'))return;
  $('saveConfig').disabled=true;
  try{
@@ -2190,6 +2236,7 @@ async function savePendingScores(){
  setWriteState();
 }
 async function saveAllMapeClassRecord(){
+ const skipped=discardEmptyGeneralColumns();
  const btn=$('saveAllRecord'),offer=$('offering').value,term=$('term').value;
  const prefix=offer+'|'+term+'|',selectedComponent=part(),components=['MUSIC','ARTS','PE'];
  const scoreEntries=components.flatMap(component=>Object.entries(pendingScores[prefix+component]||{})
@@ -2213,9 +2260,9 @@ async function saveAllMapeClassRecord(){
   }
  }
  if(!edits.length&&!creations.length&&!scoreEntries.length&&!behaviourEntries.length){
-  message('status','No unsaved changes. The latest saved MAPE records are already in Supabase.');return;
+  message('status',skipped?'Empty unused assessment columns were unchecked. No other changes to save.':'No unsaved changes. The latest saved MAPE records are already in Supabase.');return;
  }
- const notice='Save '+edits.length+' assessment corrections, '+creations.length+
+ const notice=(skipped?'Completely empty new columns will remain unchecked. ':'')+'Save '+edits.length+' assessment corrections, '+creations.length+
   ' new assessments, '+scoreEntries.length+' student score changes (including cleared cells) and '+behaviourEntries.length+
   ' Behaviour scores? Saved scores and grades will be recalculated using the final perfect scores. Changes to submitted or approved terms remain blocked.';
  if(!await upsConfirm(notice))return;
@@ -2341,12 +2388,13 @@ async function saveEntireClassRecord(){
  }
  const btn=$('saveAllRecord'),offer=$('offering').value,term=$('term').value,component=part(),key=recordKey();
  if(!offer||!term){message('status','Select a class and grading term first.',true);return;}
+ const skipped=discardEmptyGeneralColumns();
  const pending=currentPending(),bPending=behaviourPending(),scoreEntries=Object.entries(pending),behEntries=Object.entries(bPending);
  const wanted=buildSlots();
  const current=new Map(savedAssessments.filter(a=>!isMape()||a.mape_component_code===component).map(a=>[a.assessment_code,a]));
  const changed=slots.some(s=>{const now=wanted[s.code],old=current.get(s.code),active=!!now.active;return old? ((old.active!==false)!==active||(active&&Number(old.max_score)!==Number(now.max_score))) : active;});
- if(!changed&&!scoreEntries.length&&!behEntries.length){message('status','No unsaved changes. Your last saved record is already stored in Supabase.');return;}
- if(!await upsConfirm('Save this class record now? '+scoreEntries.length+' academic score changes ('+scoreEntries.filter(([,item])=>item.score===null).length+' cleared) and '+behEntries.length+' Behaviour changes ('+behEntries.filter(([,value])=>value===null).length+' cleared) are pending. Blank previously saved cells will be deleted.'))return;
+ if(!changed&&!scoreEntries.length&&!behEntries.length){message('status',skipped?'Empty unused assessment columns were unchecked. No other changes to save.':'No unsaved changes. Your last saved record is already stored in Supabase.');return;}
+ if(!await upsConfirm((skipped?'Completely empty new columns will remain unchecked. ':'')+'Save this class record now? '+scoreEntries.length+' academic score changes ('+scoreEntries.filter(([,item])=>item.score===null).length+' cleared) and '+behEntries.length+' Behaviour changes ('+behEntries.filter(([,value])=>value===null).length+' cleared) are pending. Blank previously saved cells will be deleted.'))return;
  btn.disabled=true;message('status','Saving class record…');
  let saved=0,errors=[];
  try{
