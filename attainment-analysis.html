@@ -97,6 +97,8 @@ const fields=[['nationality','Nationality'],['arab','Arab / Non-Arab'],['gender'
 const colors=['#5c377e','#188477','#3759a3','#a43659','#ae6800','#777180'];
 const display=value=>String(value??'').trim()||'Not recorded';
 const node=(tag,label,cls)=>{const el=document.createElement(tag);if(label!=null)el.textContent=label;if(cls)el.className=cls;return el;};
+const departmentMode=new URLSearchParams(location.search).get('department')==='1';
+if(departmentMode){document.title='Department Term Attainment Analysis | UPS Marks System';document.querySelector('h1').textContent='Department Term Attainment Analysis';$('subject').options[0].textContent='All assigned subjects';}
 let rows=[],request=0,loading=true;
 const shortGroup={'Non-Arab':'Non-Arab',Male:'Male',Female:'Female',Arab:'Arab','Not recorded':'Unknown'};
 function openDetails(title,students){
@@ -188,20 +190,21 @@ function render(){
 }
 async function loadAnalysis(){
  const ticket=++request;
- loading=true;rows=[];render();
+ loading=true;rows=[];if($('students').open)$('students').close();render();
  $('status').textContent='Loading saved scores…';
  const selected=$('subject').value;
  $('method').textContent=selected?'Each student is counted once. Blank scores are excluded.':'Each student is counted once using their average percentage across scored subjects. Blank scores are excluded.';
  try{
-  const {data,error}=await db.rpc('ups_admin_attainment_analysis_v1',{p_term:$('term').value,p_exam:$('exam').value,p_subject:selected||null});
+  const {data,error}=await db.rpc(departmentMode?'ups_department_attainment_analysis_v1':'ups_admin_attainment_analysis_v1',{p_term:$('term').value,p_exam:$('exam').value,p_subject:selected||null});
   if(ticket!==request)return;
   if(error)throw error;
-  $('subject').replaceChildren(new Option('All subjects',''),...data.subjects.map(s=>new Option(s.name,s.code)));
+  $('subject').replaceChildren(new Option(departmentMode?'All assigned subjects':'All subjects',''),...data.subjects.map(s=>new Option(s.name,s.code)));
   $('subject').value=selected;
   rows=data.rows;
   $('status').textContent=rows.length?rows.length+' scored students':'No saved scores match these filters.';
  }catch(error){
   if(ticket!==request)return;
+  if(departmentMode)$('subject').replaceChildren(new Option('All assigned subjects',''));
   $('status').textContent='Could not load analysis. '+error.message;
  }finally{
   if(ticket===request){loading=false;render();}
