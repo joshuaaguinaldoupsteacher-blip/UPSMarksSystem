@@ -412,6 +412,14 @@ body.login-mode .login-card{max-width:none;width:100%;margin:0!important;min-hei
 #subjectAssignmentDialog::backdrop{background:#21142d99}
 #subjectAssignmentDialog h2{margin-top:0}
 #subjectAssignmentTeacher{max-width:100%}
+
+#departmentHeadSection{min-width:0;max-width:100%;box-sizing:border-box}
+#departmentHeadSubjects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;max-width:100%;min-width:0}
+#departmentHeadSubjects label{display:grid;grid-template-columns:22px minmax(0,1fr);align-items:start;gap:9px;min-width:0;margin:0;padding:8px 4px;cursor:pointer;font-size:14px;line-height:1.4}
+#departmentHeadSubjects input[type="checkbox"]{width:20px;min-width:20px;max-width:20px;height:20px;min-height:20px;margin:0;padding:0;accent-color:#673a91;justify-self:start;align-self:start;box-sizing:border-box}
+#departmentHeadSubjects .department-subject-name{display:block;min-width:0;white-space:normal;overflow-wrap:anywhere}
+#saveDepartmentHeads{max-width:100%;white-space:normal}
+@media(max-width:600px){#departmentHeadSubjects{grid-template-columns:minmax(0,1fr)}}
 #subjectAssignmentGrades{max-height:57vh;overflow:auto;margin:12px 0}
 #subjectAssignmentGrades details{border:1px solid #d9cbe6;border-radius:8px;margin:5px 0}
 #subjectAssignmentGrades summary{cursor:pointer;padding:8px 12px;background:#f7f2fb;font-weight:700}
@@ -504,7 +512,7 @@ body.management-full-page>.wrap{max-width:none;width:100%}
 <dialog id="subjectAssignmentDialog" aria-labelledby="subjectAssignmentTitle">
  <h2 id="subjectAssignmentTitle">Teacher Subject Assignment</h2>
  <label for="subjectAssignmentTeacher">Teacher</label> <select id="subjectAssignmentTeacher"></select>
- <details id="departmentHeadSection" class="hidden" style="margin:14px 0;border:1px solid #d9c7e7;border-radius:10px;padding:12px"><summary style="font-weight:700;color:#562d7e">Department Head — Term Attainment Analysis</summary><p class="hint">Tick subjects this teacher may analyse across all grades. Read-only; does not change teaching assignments.</p><div id="departmentHeadSubjects" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px"></div><p id="departmentHeadStatus" role="status"></p><button type="button" id="saveDepartmentHeads" disabled>Save Department Head Subjects</button></details>
+ <details id="departmentHeadSection" class="hidden" style="margin:14px 0;border:1px solid #d9c7e7;border-radius:10px;padding:12px"><summary style="font-weight:700;color:#562d7e">Department Head — Term Attainment Analysis</summary><p class="hint">Tick subjects this teacher may analyse across all grades. Read-only; does not change teaching assignments.</p><div id="departmentHeadSubjects"></div><p id="departmentHeadStatus" role="status"></p><button type="button" id="saveDepartmentHeads" disabled>Save Department Head Subjects</button></details>
  <div id="subjectAssignmentGrades"></div>
  <p id="subjectAssignmentStatus" role="status"></p>
  <button type="button" id="saveSubjectAssignments" disabled>Save Assignments</button>
@@ -1740,8 +1748,8 @@ function renderDepartmentSubjects(records){
  departmentChanges.clear();departmentHost.replaceChildren();
  for(const record of records){
   const input=node('input');input.type='checkbox';input.checked=record.assigned;
-  const label=node('label');label.style.cssText='display:flex;align-items:start;gap:7px;font-size:13px';
-  label.append(input,document.createTextNode(record.name));departmentHost.append(label);
+  const label=node('label'),name=node('span',record.name,'department-subject-name');
+  label.append(input,name);departmentHost.append(label);
   input.onchange=()=>{if(input.checked===record.assigned)departmentChanges.delete(record.subject_id);else departmentChanges.set(record.subject_id,{subject_id:record.subject_id,assigned:input.checked,was_assigned:record.assigned});$('departmentHeadStatus').textContent=departmentChanges.size?departmentChanges.size+' unsaved department change(s).':'';updateDepartmentSave();};
  }
  updateDepartmentSave();
