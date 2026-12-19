@@ -1468,7 +1468,7 @@ function openManagementPage(filename){
  $('embeddedManagement').classList.remove('hidden');
  $('showClassRecords').style.display='';
  for(const b of document.querySelectorAll('[data-manage]'))b.setAttribute('aria-pressed',String(b.dataset.manage===filename));
- const frame=$('managementFrame'),managementUrl=filename+(filename==='attainment-analysis.html'?'?ups_ui=whole-attainment-20261207':filename==='teacher-completion.html'?'?ups_ui=completion-percentages-20261207':'?ups_ui=management-layout-20261207');
+ const frame=$('managementFrame'),managementUrl=filename+(filename==='attainment-analysis.html'?'?ups_ui=offered-grades-empty-state-20261219-v2':filename==='teacher-completion.html'?'?ups_ui=completion-percentages-20261207':'?ups_ui=management-layout-20261207');
  frame.title=managedPages[filename];
  if(frame.getAttribute('src')!==managementUrl){
   $('managementLoading').hidden=false;
@@ -2843,7 +2843,7 @@ function setDepartmentAvailable(available){departmentAvailable=available;documen
 const departmentDialog=$('departmentAnalysisDialog');
 $('closeDepartmentAnalysis').onclick=()=>departmentDialog.close();
 departmentDialog.addEventListener('close',()=>$('departmentAnalysisFrame').removeAttribute('src'));
-function openDepartmentAnalysis(){if(!teacherHomeAllowed()||!departmentAvailable||!allowLeaveRecord())return;$('departmentAnalysisFrame').src='attainment-analysis.html?department=1&ui=department-head-v1';departmentDialog.showModal();}
+function openDepartmentAnalysis(){if(!teacherHomeAllowed()||!departmentAvailable||!allowLeaveRecord())return;$('departmentAnalysisFrame').src='attainment-analysis.html?department=1&ui=offered-grades-empty-state-20261219-v2';departmentDialog.showModal();}
 function teacherHomeAllowed(){return !!client&&(!hasManagementAccess||teacherView);}
 function hideTeacherHome(back=true){teacherHomeRequest++;setDepartmentAvailable(false);if(departmentDialog.open)departmentDialog.close();document.body.classList.remove('teacher-home-open');$('teacherHome').classList.add('hidden');$('teacherHomeBack').classList.toggle('hidden',!back||!teacherHomeAllowed());}
 function showTeacherHome(){

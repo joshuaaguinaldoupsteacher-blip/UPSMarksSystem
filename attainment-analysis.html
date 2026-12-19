@@ -145,8 +145,8 @@ function appendBreakdown(grade,group,counts,total){
 function render(){
  $('chart').replaceChildren();
  $('breakdownRows').replaceChildren();
- $('breakdown').hidden=loading||!offeredGrades.length;
- if(loading||!offeredGrades.length)return;
+ $('breakdown').hidden=loading||!offeredGrades.length||!rows.length;
+ if(loading||!offeredGrades.length||!rows.length)return;
  const mode=$('compare').value;
  let groups=mode==='gender'?['Male','Female']:mode==='arab'?['Arab','Non-Arab']:['All'];
  if(mode&&rows.some(row=>!groups.includes(display(row[mode]))))groups.push('Not recorded');
@@ -205,7 +205,7 @@ async function loadAnalysis(){
   $('subject').value=selected;
   rows=data.rows;
   offeredGrades=[...new Set((data.grades||[]).map(Number).filter(g=>Number.isInteger(g)&&g>=1&&g<=12))].sort((a,b)=>a-b);
-  $('status').textContent=!offeredGrades.length?'No grades offer the selected subject.':rows.length?rows.length+' scored students':'No saved scores match these filters. Offered grades are shown with no scores.';
+  $('status').textContent=rows.length?rows.length+' scored students':'No saved scores match these filters.';
  }catch(error){
   if(ticket!==request)return;
   if(departmentMode)$('subject').replaceChildren(new Option('All assigned subjects',''));
