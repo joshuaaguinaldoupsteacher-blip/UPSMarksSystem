@@ -454,6 +454,14 @@ body.login-mode .login-card{max-width:none;width:100%;margin:0!important;min-hei
 #managementLoading{margin:10px 15px}
 body.management-full-page>.wrap{max-width:none;width:100%}
 #managementFrame{display:block;width:100%;height:420px;border:0;background:#faf7fd}
+body.analysis-home-open #adminHome .ah-layout{display:none!important}
+body.analysis-home-open #adminHome .ah-main{min-width:0;background:#f2eafb}
+body.analysis-home-open #adminHome #embeddedManagement{margin:0!important;border:0!important;box-shadow:none!important;border-radius:0;background:#f2eafb}
+body.analysis-home-open #adminHome .management-workspace-head{display:none}
+body.analysis-home-open #adminHome .ah-sidebar nav button:first-child{background:transparent}
+body.analysis-home-open #adminHome .ah-sidebar nav button[data-home-action="analysis"]{background:linear-gradient(100deg,#8238bb,#a05bce)}
+body.analysis-home-open #adminHome .ah-top{padding:12px 18px}
+body.analysis-home-open #adminHome .ah-top strong{font-size:17px}
 @media(max-width:600px){#managementMenu [data-manage]{font-size:12px;padding:7px 9px}}
 </style><style>
 #adminHome.hidden,#adminHomeBack.hidden{display:none!important}body.admin-home-open{background:#f7f5fb}body.admin-home-open>.wrap{max-width:none;margin:0;padding:0}body.admin-home-open>.wrap>:not(#adminHome):not(dialog){display:none!important}#adminHome{display:grid;grid-template-columns:218px minmax(0,1fr);min-height:100vh;color:#241638;font-family:system-ui,-apple-system,Segoe UI,sans-serif}#adminHome svg,#adminHomeBack svg{width:23px;height:23px;flex-shrink:0}#adminHome button{display:flex;align-items:center;text-align:left;gap:10px;font:inherit;cursor:pointer;min-width:0}#adminHome button:hover{filter:brightness(.96)}#adminHome button:focus-visible{outline:3px solid #b891ef;outline-offset:2px}#adminHome button span{flex:1;min-width:0}#adminHome button b{font-size:13px;line-height:1.25;display:block}#adminHome button small{display:block;font-size:11px;font-weight:400;line-height:1.35;margin-top:4px}#adminHome button i{font-size:20px;font-style:normal;font-weight:400}.ah-sidebar{background:linear-gradient(155deg,#28133f,#462070 75%,#663794);color:#fff;padding:23px 10px;position:sticky;top:0;height:100vh;overflow:auto}.ah-brand{display:flex;gap:10px;align-items:center;padding:5px 10px 32px;font-size:17px;line-height:1.3}.ah-brand img{width:43px;height:43px;object-fit:contain}.ah-sidebar nav{display:grid;gap:4px}.ah-sidebar button{width:100%;background:transparent;color:white;padding:12px 9px;border-radius:8px}.ah-sidebar button:first-child{background:linear-gradient(100deg,#8238bb,#a05bce)}.ah-sidebar button i{display:none}.ah-sidebar hr{width:90%;border:0;border-top:1px solid #ffffff33;margin:11px auto}.ah-main{min-width:0}.ah-top{background:linear-gradient(100deg,#4d247e,#68329a);color:white;padding:18px 22px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}.ah-top strong{font-size:22px}.ah-top>span{border-left:1px solid #ffffff55;padding-left:20px}.ah-top-end{margin-left:auto;display:flex;gap:8px}.ah-top-end button{background:#ffffff15;color:white;font-size:12px!important;padding:8px}.ah-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;padding:16px}.ah-layout main{min-width:0}.ah-hero,.ah-group,.ah-side-card,.ah-footer,.ah-stats article{border:1px solid #e8e1f0;border-radius:15px;box-shadow:0 3px 8px #3920500b;background:white}.ah-hero{padding:18px 14px 14px;background:linear-gradient(120deg,#faf7ff,#f6efff)}.ah-welcome{display:flex;align-items:center;gap:10px;min-height:190px}.ah-welcome>div{flex:1}.ah-welcome small{color:#643197;font-weight:750;font-size:12px;letter-spacing:.04em}.ah-welcome h2{font-size:clamp(22px,2.4vw,34px);color:#271044;margin:12px 0 4px}.ah-welcome h3{font-size:19px;font-weight:500;margin:0 0 12px}.ah-welcome p{font-size:13px;line-height:1.5;color:#493b55}.ah-welcome .ah-school{width:36%!important;height:auto!important;max-width:290px}.ah-quick,.ah-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.ah-quick{margin-top:12px}.ah-quick button{background:linear-gradient(135deg,#913ac6,#501479);color:white;padding:14px 10px;box-shadow:0 4px 8px #39205022}.ah-quick button:nth-child(2){background:linear-gradient(135deg,#9562dd,#4d2595)}.ah-quick button:nth-child(3){background:linear-gradient(135deg,#5597e7,#1553a1)}.ah-quick button:nth-child(4){background:linear-gradient(135deg,#34a487,#11694f)}.ah-stats{margin-top:12px}.ah-stats article{display:flex;align-items:center;gap:10px;padding:12px;background:#f1e8fc;color:#7027a4}.ah-stats article:nth-child(2){background:#e8f1ff;color:#235eb2}.ah-stats article:nth-child(3){background:#e6f8ea;color:#18824d}.ah-stats article:nth-child(4){background:#fff4df;color:#936018}.ah-stats article small{display:block;font-size:12px;font-weight:650;color:#352345}.ah-stats article strong{display:block;color:#25143e;font-size:27px;line-height:1.15}.ah-note{font-size:11px;color:#746980;margin:5px 2px}.ah-section-title{font-size:22px;color:#25143e;margin:15px 0 12px}.ah-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.ah-group{overflow:hidden}.ah-group-head{display:flex;gap:9px;padding:13px 11px;background:#f3e7fb;color:#672399;min-height:91px}.ah-group-head b{font-size:15px}.ah-group-head small{display:block;font-size:11px;color:#493b55;margin-top:4px;line-height:1.4}.ah-group.people .ah-group-head{background:#e8efff;color:#2457a0}.ah-group.reports .ah-group-head{background:#e4f8e8;color:#137747}.ah-group-body{display:grid;gap:9px;padding:9px}.ah-group-body button,.ah-side-card button{width:100%;background:#fff;color:#2c203b;border:1px solid #eee7f3;box-shadow:0 2px 4px #39205008;padding:10px;border-radius:10px}.ah-group-body button svg{box-sizing:content-box;padding:8px;background:#f0e3fc;color:#7427b0;border-radius:10px}.ah-group.people button svg{background:#e6f2ff;color:#226abd}.ah-group.reports button svg{background:#e4f7eb;color:#148451}.ah-right{display:grid;align-content:start;gap:14px}.ah-switch{background:#f2e6ff!important;color:#54218b!important;border:1px solid #8e49c5!important;justify-content:center;padding:14px!important}.ah-side-card{padding:12px;background:linear-gradient(#fbf8ff,#fff)}.ah-side-card h3{display:flex;align-items:center;gap:8px;font-size:17px;margin:0;color:#35204d}.ah-side-card p{font-size:12px;color:#675a71;margin:5px 0 12px}.ah-side-card button{margin-top:6px}.ah-side-card button svg{color:#7837aa;width:20px!important;height:20px!important}.ah-activity-row{padding:9px 2px;border-bottom:1px solid #eee7f3;font-size:12px;overflow-wrap:anywhere}.ah-activity-row small{display:block;color:#766a83;font-size:11px}.ah-footer{margin-top:16px;display:flex;align-items:center;gap:18px;background:#f0e7fb;padding:20px;color:#6524a1}.ah-footer>svg{width:44px!important;height:44px!important}.ah-footer>div{flex:1}.ah-footer p{font-size:12px;color:#50425e}#adminHomeBack{margin-bottom:12px}#adminHomeBack button{display:flex;align-items:center;gap:8px;background:#592d88}#adminHome [disabled]{opacity:.5;cursor:not-allowed}
@@ -1456,11 +1464,25 @@ async function passwordStatus(){
 }
 const managedPages={'grade-approvals.html':'Grade Submission Review','teacher-accounts.html':'Teacher Accounts','behaviour-completion.html':'Behaviour Completion Report','consolidated-grades.html':'Consolidated Grades','attainment-analysis.html':'Term Attainment Analysis','teacher-completion.html':'Teacher Completion Ranking'};
 let activeManagementPage=null;
+const managementOrigin=document.createComment("management workspace original position");
+$('embeddedManagement').before(managementOrigin);
+function attachAnalysisHome(){
+ const workspace=$('embeddedManagement'),host=document.querySelector('#adminHome .ah-main');
+ if(workspace.parentNode!==host){stopManagementSizing();$('managementFrame').removeAttribute('src');host.append(workspace);}
+ $('adminHome').classList.remove('hidden');$('adminHomeBack').classList.add('hidden');document.body.classList.add('admin-home-open','analysis-home-open');
+}
+function restoreManagementOrigin(){
+ const workspace=$('embeddedManagement');
+ document.body.classList.remove('analysis-home-open');
+ if(workspace.parentNode!==managementOrigin.parentNode)managementOrigin.after(workspace);
+}
 const classPanels=['dashboard','overview','serverPanel','draftPanel','recordPanel','specialRecords','attainmentPanel','submissionPanel','mapeTermPanel','mapeAnnualPanel'];
 function openManagementPage(filename){
  if(!allowLeaveRecord())return;
  if(!$('managementMenu')||$('managementMenu').classList.contains('hidden')||!Object.hasOwn(managedPages,filename))return;
  if(filename==='teacher-accounts.html'&&$('manageTeachersLink').style.display==='none')return;
+ if(filename==='attainment-analysis.html'&&hasManagementAccess&&!teacherView){attachAnalysisHome();}
+ else if(document.body.classList.contains('analysis-home-open')){closeManagementPage();hideAdminHome();}
  activeManagementPage=filename;
  document.body.classList.add('management-full-page');
  for(const id of classPanels)$(id).classList.add('management-suppressed');
@@ -1468,7 +1490,7 @@ function openManagementPage(filename){
  $('embeddedManagement').classList.remove('hidden');
  $('showClassRecords').style.display='';
  for(const b of document.querySelectorAll('[data-manage]'))b.setAttribute('aria-pressed',String(b.dataset.manage===filename));
- const frame=$('managementFrame'),managementUrl=filename+(filename==='attainment-analysis.html'?'?ups_ui=class-average-trend-20261219-v1':filename==='teacher-completion.html'?'?ups_ui=completion-percentages-20261207':'?ups_ui=management-layout-20261207');
+ const frame=$('managementFrame'),managementUrl=filename+(filename==='attainment-analysis.html'?'?ups_ui=executive-attainment-dashboard-20261219-v1':filename==='teacher-completion.html'?'?ups_ui=completion-percentages-20261207':'?ups_ui=management-layout-20261207');
  frame.title=managedPages[filename];
  if(frame.getAttribute('src')!==managementUrl){
   $('managementLoading').hidden=false;
@@ -1476,9 +1498,10 @@ function openManagementPage(filename){
   frame.style.height='420px';
   frame.setAttribute('src',managementUrl);
  }
- $('embeddedManagement').scrollIntoView({block:'start'});
+ if(document.body.classList.contains('analysis-home-open'))window.scrollTo(0,0);else $('embeddedManagement').scrollIntoView({block:'start'});
 }
 function closeManagementPage(){
+ const wasAnalysisHome=document.body.classList.contains('analysis-home-open');
  activeManagementPage=null;
  stopManagementSizing();
  document.body.classList.remove('management-full-page');
@@ -1487,7 +1510,8 @@ function closeManagementPage(){
  for(const id of classPanels)$(id).classList.remove('management-suppressed');
  for(const b of document.querySelectorAll('[data-manage]'))b.setAttribute('aria-pressed','false');
  $('managementFrame').removeAttribute('src');
- $('managementMenu').scrollIntoView({block:'start'});
+ restoreManagementOrigin();
+ if(wasAnalysisHome)window.scrollTo(0,0);else $('managementMenu').scrollIntoView({block:'start'});
 }
 let managementSizer=null;
 let updateManagementViewport=null;
@@ -2787,7 +2811,7 @@ $('logout').addEventListener('click',async()=>{if(!allowLeaveRecord())return;cle
 
 
 let adminHomeRequest=0;
-function hideAdminHome(){document.body.classList.remove('admin-home-open');$('adminHome').classList.add('hidden');$('adminHomeBack').classList.toggle('hidden',!hasManagementAccess);}
+function hideAdminHome(){if(document.body.classList.contains('analysis-home-open'))closeManagementPage();document.body.classList.remove('admin-home-open');$('adminHome').classList.add('hidden');$('adminHomeBack').classList.toggle('hidden',!hasManagementAccess);}
 function showAdminHome(){if(!hasManagementAccess||!client)return;hideTeacherHome(false);if(activeManagementPage)closeManagementPage();if(teacherView)setTeacherView(false);$('adminHome').classList.remove('hidden');$('adminHomeBack').classList.add('hidden');document.body.classList.add('admin-home-open');window.scrollTo(0,0);void refreshAdminHome();}
 async function refreshAdminHome(){
  if(!hasManagementAccess||!client)return;
@@ -2820,11 +2844,12 @@ document.querySelectorAll('[data-home-action]').forEach(b=>b.addEventListener('c
  const action=b.dataset.homeAction;
  if(action==='reset-guidelines'){void resetTeacherGuidelines();return;}
  if(action==='home'){if(allowLeaveRecord())showAdminHome();return;}
- if(action==='refresh'){void refreshAdminHome();return;}
+ if(action==='refresh'){if(document.body.classList.contains('analysis-home-open')){$('managementFrame').contentDocument?.getElementById('refresh')?.click();return;}void refreshAdminHome();return;}
  if(action==='logout'){$('logout').click();return;}
  if(action==='students'){$('openStudentStatus').click();return;}
  if(action==='assign'){if(!$('openSubjectAssignment').classList.contains('hidden'))$('openSubjectAssignment').click();return;}
  if(action==='values'){if(adviserClasses.length)$('openValues').click();return;}
+ if(action==='analysis'){openManagementPage('attainment-analysis.html');return;}
  hideAdminHome();
  if(action==='teacher'){setTeacherView(true);showTeacherHome();return;}
  if(teacherView)setTeacherView(false);
@@ -2843,7 +2868,7 @@ function setDepartmentAvailable(available){departmentAvailable=available;documen
 const departmentDialog=$('departmentAnalysisDialog');
 $('closeDepartmentAnalysis').onclick=()=>departmentDialog.close();
 departmentDialog.addEventListener('close',()=>$('departmentAnalysisFrame').removeAttribute('src'));
-function openDepartmentAnalysis(){if(!teacherHomeAllowed()||!departmentAvailable||!allowLeaveRecord())return;$('departmentAnalysisFrame').src='attainment-analysis.html?department=1&ui=class-average-trend-20261219-v1';departmentDialog.showModal();}
+function openDepartmentAnalysis(){if(!teacherHomeAllowed()||!departmentAvailable||!allowLeaveRecord())return;$('departmentAnalysisFrame').src='attainment-analysis.html?department=1&ui=executive-attainment-dashboard-20261219-v1';departmentDialog.showModal();}
 function teacherHomeAllowed(){return !!client&&(!hasManagementAccess||teacherView);}
 function hideTeacherHome(back=true){teacherHomeRequest++;setDepartmentAvailable(false);if(departmentDialog.open)departmentDialog.close();document.body.classList.remove('teacher-home-open');$('teacherHome').classList.add('hidden');$('teacherHomeBack').classList.toggle('hidden',!back||!teacherHomeAllowed());}
 function showTeacherHome(){
