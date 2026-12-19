@@ -38,6 +38,15 @@ dialog::backdrop{background:#251b3588}.dialog-title{display:flex;justify-content
 .donut{width:82px;height:82px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center}.donut span{background:white;border-radius:50%;width:55px;height:55px;display:grid;place-items:center;font-weight:700}
 .summary ul{padding:0;list-style:none;margin:0}.summary li{font-size:12px;display:flex;align-items:center;gap:6px;margin:4px 0}
 table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}th,td{padding:7px;border-bottom:1px solid #eadff0;white-space:nowrap}
+#trend{margin-top:24px;border-top:1px solid #e1d7eb;padding-top:18px}
+.trend-legend{display:flex;flex-wrap:wrap;gap:12px 20px;margin:12px 0}
+.trend-legend span{display:inline-flex;gap:8px;align-items:center;font-weight:650;font-size:13px}
+.trend-key{display:inline-block;width:24px;border-top:3px solid var(--series)}
+.trend-group{margin:12px 0 18px}
+.trend-group h3{margin:8px 0;font-size:15px}
+.trend-svg{display:block;width:100%;height:auto;max-height:350px;font-family:system-ui,sans-serif}
+.trend-svg .trend-point:focus{outline:none;stroke:#251b35;stroke-width:3}
+.trend-detail{min-height:20px;margin:6px 0;color:#534263;font-size:13px}
 </style>
 <style>
 @media screen{
@@ -68,12 +77,12 @@ body.management-embedded{max-width:none;margin:0;padding:clamp(10px,2vw,22px);ba
 <section class="panel" aria-label="Grade attainment">
 <div class="filters">
 <label>Term<select id="term"><option value="TERM_1">Term 1</option><option value="TERM_2">Term 2</option><option value="TERM_3">Term 3</option></select></label>
-<label>Assessment<select id="exam"><option>ST1</option><option>ST2</option><option value="TERM_EXAM">Term Exam</option></select></label>
+<label>Assessment (stacked graph)<select id="exam"><option>ST1</option><option>ST2</option><option value="TERM_EXAM">Term Exam</option></select></label>
 <label>Subject<select id="subject"><option value="">All subjects</option></select></label>
 <label>Compare by<select id="compare"><option value="">Grade overall</option><option value="arab">Arab / Non-Arab</option><option value="gender">Male / Female</option></select></label>
 <button class="action" id="refresh" type="button">Refresh</button>
 </div>
-<div class="legend"><span><i class="swatch above"></i>Above Expectations ≥75%</span><span><i class="swatch minimum"></i>Minimum Expectations 65% to &lt;75%</span><span><i class="swatch below"></i>Below Expectations &lt;65%</span><span><i class="target-key"></i>75% group benchmark</span></div>
+<div class="legend"><span><i class="swatch above"></i>Above Expectations ≥75%</span><span><i class="swatch minimum"></i>Minimum only 65% to &lt;75%</span><span><i class="swatch below"></i>Below Expectations &lt;65%</span><span><i class="target-key"></i>75% group benchmark</span></div>
 <p class="meta">Select a bar segment to see its students. The dashed line marks the target for the combined Above and Minimum bands.</p>
 <p class="meta" id="method"></p>
 <p id="status" role="status">Loading scores…</p>
@@ -81,7 +90,13 @@ body.management-embedded{max-width:none;margin:0;padding:clamp(10px,2vw,22px);ba
 <section class="breakdown" id="breakdown" hidden aria-labelledby="breakdownTitle">
 <h2 id="breakdownTitle">Attainment Breakdown</h2>
 <p class="meta">Indicative levels apply the inspection framework’s group thresholds to the school’s score bands.</p>
-<div class="scroll"><table><thead><tr><th scope="col">Grade</th><th scope="col">Group</th><th scope="col">Students scored</th><th scope="col">Above %</th><th scope="col">Minimum %</th><th scope="col">Below %</th><th scope="col">At or above minimum %</th><th scope="col">Attainment level</th></tr></thead><tbody id="breakdownRows"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th scope="col">Grade</th><th scope="col">Group</th><th scope="col">Students scored</th><th scope="col">Above %</th><th scope="col">At or above minimum %</th><th scope="col">Below %</th><th scope="col">Attainment level</th></tr></thead><tbody id="breakdownRows"></tbody></table></div>
+</section>
+<section id="trend" hidden aria-labelledby="trendTitle">
+<h2 id="trendTitle">Class Average by Assessment</h2>
+<p class="meta">Average percentage of saved scores in each class. All three assessments are shown for the selected term and subject; missing scores are not counted.</p>
+<div class="trend-legend" id="trendLegend"></div>
+<div id="trendCharts"></div>
 </section>
 </section>
 </main>
@@ -99,7 +114,7 @@ const display=value=>String(value??'').trim()||'Not recorded';
 const node=(tag,label,cls)=>{const el=document.createElement(tag);if(label!=null)el.textContent=label;if(cls)el.className=cls;return el;};
 const departmentMode=new URLSearchParams(location.search).get('department')==='1';
 if(departmentMode){document.title='Department Term Attainment Analysis | UPS Marks System';document.querySelector('h1').textContent='Department Term Attainment Analysis';$('subject').options[0].textContent='All assigned subjects';}
-let rows=[],offeredGrades=[],request=0,loading=true;
+let rows=[],offeredGrades=[],trendClasses=[],classTrend=[],request=0,loading=true;
 const shortGroup={'Non-Arab':'Non-Arab',Male:'Male',Female:'Female',Arab:'Arab','Not recorded':'Unknown'};
 function openDetails(title,students){
  $('detailTitle').textContent=title;
@@ -138,11 +153,60 @@ function attainmentLevel(above,minimum,total){
 function appendBreakdown(grade,group,counts,total){
  const row=$('breakdownRows').insertRow();
  const percent=count=>total?(100*count/total).toFixed(0)+'%':'—';
- const cells=['Grade '+grade,group,total,...counts.map(percent),percent(counts[0]+counts[1]),attainmentLevel(counts[0],counts[1],total)];
+ const cells=['Grade '+grade,group,total,percent(counts[0]),percent(counts[0]+counts[1]),percent(counts[2]),attainmentLevel(counts[0],counts[1],total)];
  for(const value of cells)row.insertCell().textContent=value;
  row.lastElementChild.className='level';
 }
+const trendSeries=[{exam:'ST1',label:'ST1',color:'#1669c4',dash:''},{exam:'ST2',label:'ST2',color:'#bd6400',dash:'8 4'},{exam:'TERM_EXAM',label:'Term Exam',color:'#7335a4',dash:'2 4'}];
+for(const series of trendSeries){const label=node('span'),key=node('i',null,'trend-key');key.style.setProperty('--series',series.color);if(series.dash)key.style.borderTopStyle=series.exam==='ST2'?'dashed':'dotted';label.append(key,document.createTextNode(series.label));$('trendLegend').append(label);}
+function svgNode(tag,attrs={},label){const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(label!=null)el.textContent=label;return el;}
+function trendGroups(mode,values){
+ if(!mode)return ['All'];
+ const groups=mode==='gender'?['Male','Female']:['Arab','Non-Arab'];
+ if(values.some(v=>v.group_name==='Not recorded'))groups.push('Not recorded');return groups;
+}
+function renderTrend(){
+ const host=$('trendCharts');host.replaceChildren();
+ const mode=$('compare').value,values=classTrend.filter(v=>v.mode===mode);
+ $('trend').hidden=loading||!trendClasses.length||!values.length;
+ if($('trend').hidden)return;
+ const classes=trendClasses,groups=trendGroups(mode,values),n=classes.length;
+ for(const group of groups){
+  const wrap=node('section',null,'trend-group');if(mode)wrap.append(node('h3',group));
+  const groupValues=values.filter(v=>v.group_name===group);
+  if(!groupValues.length){wrap.append(node('p','No saved scores match this group.','meta'));host.append(wrap);continue;}
+  const lookup=new Map(groupValues.map(v=>[v.class_id+'|'+v.exam,v]));
+  const width=Math.max(440,n*116+60),height=322,left=48,right=20,top=18,bottom=254;
+  const spacing=(width-left-right)/n,x=i=>left+(i+.5)*spacing,y=p=>bottom-(bottom-top)*p/100;
+  const scroll=node('div',null,'scroll'),detail=node('p','Select or hover over a point to see the class average and number of scored students.','trend-detail');
+  detail.setAttribute('aria-live','polite');
+  const svg=svgNode('svg',{viewBox:'0 0 '+width+' '+height,class:'trend-svg',role:'group','aria-label':'Class average by assessment — '+group});
+  svg.style.minWidth=width+'px';
+  for(const pct of [0,25,50,75,100]){
+   svg.append(svgNode('line',{x1:left,y1:y(pct),x2:width-right,y2:y(pct),stroke:'#e5dce9','stroke-width':1}),svgNode('text',{x:left-7,y:y(pct)+4,'text-anchor':'end','font-size':12,fill:'#534263'},pct+'%'));
+  }
+  classes.forEach((c,i)=>{svg.append(svgNode('text',{x:x(i),y:bottom+20,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#30233f'},'Grade '+c.grade),svgNode('text',{x:x(i),y:bottom+37,'text-anchor':'middle','font-size':11,fill:'#534263'},c.section));});
+  for(const series of trendSeries){
+   let path='',continuous=false;const points=[];
+   classes.forEach((c,i)=>{
+    const v=lookup.get(c.class_id+'|'+series.exam);
+    if(!v||v.average==null||!Number.isFinite(Number(v.average))){continuous=false;return;}
+    const avg=Number(v.average),px=x(i),py=y(avg);
+    path+=(continuous?'L':'M')+px+' '+py+' ';continuous=true;
+    points.push({c,v,avg,px,py});
+   });
+   if(path)svg.append(svgNode('path',{d:path,fill:'none',stroke:series.color,'stroke-width':2.6,'stroke-dasharray':series.dash,'stroke-linecap':'round','stroke-linejoin':'round'}));
+   for(const {c,v,avg,px,py} of points){
+    const message='Grade '+c.grade+' '+c.section+' · '+series.label+': '+avg.toFixed(1)+'% ('+v.students+' scored students)';
+    const point=svgNode('circle',{cx:px,cy:py,r:5,fill:series.color,stroke:'#fff','stroke-width':1.5,tabindex:0,role:'img','aria-label':message,class:'trend-point'});
+    point.append(svgNode('title',{},message));point.addEventListener('focus',()=>detail.textContent=message);point.addEventListener('pointerenter',()=>detail.textContent=message);point.addEventListener('click',()=>detail.textContent=message);svg.append(point);
+   }
+  }
+  scroll.append(svg);wrap.append(scroll,detail);host.append(wrap);
+ }
+}
 function render(){
+ renderTrend();
  $('chart').replaceChildren();
  $('breakdownRows').replaceChildren();
  $('breakdown').hidden=loading||!offeredGrades.length||!rows.length;
@@ -193,7 +257,7 @@ function render(){
 }
 async function loadAnalysis(){
  const ticket=++request;
- loading=true;rows=[];offeredGrades=[];if($('students').open)$('students').close();render();
+ loading=true;rows=[];offeredGrades=[];trendClasses=[];classTrend=[];if($('students').open)$('students').close();render();
  $('status').textContent='Loading saved scores…';
  const selected=$('subject').value;
  $('method').textContent=selected?'Each student is counted once. Blank scores are excluded.':'Each student is counted once using their average percentage across scored subjects. Blank scores are excluded.';
@@ -204,6 +268,8 @@ async function loadAnalysis(){
   $('subject').replaceChildren(new Option(departmentMode?'All assigned subjects':'All subjects',''),...data.subjects.map(s=>new Option(s.name,s.code)));
   $('subject').value=selected;
   rows=data.rows;
+  trendClasses=Array.isArray(data.trend_classes)?data.trend_classes:[];
+  classTrend=Array.isArray(data.class_trend)?data.class_trend:[];
   offeredGrades=[...new Set((data.grades||[]).map(Number).filter(g=>Number.isInteger(g)&&g>=1&&g<=12))].sort((a,b)=>a-b);
   $('status').textContent=rows.length?rows.length+' scored students':'No saved scores match these filters.';
  }catch(error){
