@@ -123,6 +123,22 @@ main,.management-embedded main{max-width:1600px;margin:auto}
 @media(max-width:820px){.analysis-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"filters" "chart"}.filter-card .filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filter-card .action{grid-column:1/-1}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 @media(max-width:420px){.kpi{padding:10px 8px;gap:7px}.kpi svg{width:23px;height:23px}.kpi span{font-size:11px}.filter-card .filters{gap:10px;padding:12px}.analysis-card{padding:12px}.analysis-title svg{width:23px;height:23px}}
 @media print{body,body.management-embedded{background:white;padding:0}.analysis-grid{display:block}.filter-card{display:none}.analysis-card,.kpi{box-shadow:none}.scroll{overflow:visible}}
+#trend .trend-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#trend .trend-header h2{margin:0}
+.trend-switch{display:inline-flex;gap:3px;flex-wrap:wrap;background:#f0e7fa;border:1px solid #dfd0ee;border-radius:10px;padding:4px}
+.trend-switch button{border:0;background:transparent;color:#5b3b78;font:inherit;font-weight:650;font-size:13px;padding:8px 12px;border-radius:7px;cursor:pointer}
+.trend-switch button[aria-pressed="true"]{background:#683398;color:#fff;box-shadow:0 1px 5px #3b17512b}
+.trend-switch button:focus-visible{outline:2px solid #9c62d7;outline-offset:2px}
+#trend .trend-key{width:16px;height:11px;border:0;background:var(--series);border-radius:3px}
+.trend-svg .trend-bar:focus{outline:none;stroke:#301347;stroke-width:2.5}
+.progress-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:12px}
+.progress-card{border:1px solid #e3d8ee;border-radius:12px;padding:12px;background:#fcfaff;min-width:0}
+.progress-card h4{font-size:14px;color:#39155f;font-weight:750;margin:0 0 5px}
+.progress-card svg{display:block;width:100%;height:auto;max-height:210px}
+.progress-card .trend-detail{font-size:11px;line-height:1.4;margin:3px 0 0}
+.progress-result{font-size:12px;font-weight:700;padding-top:5px;color:#5b4370}
+.progress-result.up{color:#16734e}.progress-result.down{color:#ba2842}
+@media(max-width:480px){.trend-switch{width:100%;display:grid;grid-template-columns:1fr 1fr}.trend-switch button{font-size:12px;padding:8px 5px}}
 </style></head>
 <body><script>if(window.self!==window.top)document.body.classList.add('management-embedded');</script><main>
 <h1 class="analysis-title"><svg class="heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M5 16V9m5 7V4m5 12v-6m5 6V2"/></svg><span id="analysisTitle">Term Attainment Analysis</span></h1>
@@ -153,8 +169,8 @@ main,.management-embedded main{max-width:1600px;margin:auto}
 <div class="scroll"><table id="breakdownTable" class="overall"><thead><tr><th scope="col">Grade</th><th scope="col" class="group-col">Group</th><th scope="col">Students scored</th><th scope="col">Above %</th><th scope="col">At or above minimum %</th><th scope="col">Below %</th><th scope="col">Attainment level</th></tr></thead><tbody id="breakdownRows"></tbody></table></div>
 </section>
 <section id="trend" class="analysis-card" hidden aria-labelledby="trendTitle">
-<h2 id="trendTitle"><svg class="heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 6-6 4 4 8-9m-6 0h6v6"/></svg>Class Average by Assessment</h2>
-<p class="meta">Average percentage of saved scores in each class. All three assessments are shown for the selected term and subject; missing scores are not counted.</p>
+<div class="trend-header"><h2 id="trendTitle"><svg class="heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 6-6 4 4 8-9m-6 0h6v6"/></svg>Class Average by Assessment</h2><div class="trend-switch" role="group" aria-label="Assessment graph view"><button id="trendComparison" type="button" aria-pressed="true">Assessment Comparison</button><button id="trendProgress" type="button" aria-pressed="false">Assessment Progress</button></div></div>
+<p class="meta" id="trendMethod">Compare ST1, ST2 and Term Exam side by side for each class. Missing scores are left blank.</p>
 <div class="trend-legend" id="trendLegend"></div>
 <div id="trendCharts"></div>
 </section>
@@ -215,52 +231,80 @@ function appendBreakdown(grade,group,counts,total){
  const cells=['Grade '+grade,group,total,percent(counts[0]),percent(counts[0]+counts[1]),percent(counts[2]),attainmentLevel(counts[0],counts[1],total)];
  for(const [index,value] of cells.entries()){const cell=row.insertCell();if(index===1)cell.className='group-col';if(index===cells.length-1){cell.className='level';cell.append(node('span',value,'level-badge '+String(value).toLowerCase().replace(/[^a-z]+/g,'-')));}else cell.textContent=value;}
 }
-const trendSeries=[{exam:'ST1',label:'ST1',color:'#1669c4',dash:''},{exam:'ST2',label:'ST2',color:'#bd6400',dash:'8 4'},{exam:'TERM_EXAM',label:'Term Exam',color:'#7335a4',dash:'2 4'}];
-for(const series of trendSeries){const label=node('span'),key=node('i',null,'trend-key');key.style.setProperty('--series',series.color);if(series.dash)key.style.borderTopStyle=series.exam==='ST2'?'dashed':'dotted';label.append(key,document.createTextNode(series.label));$('trendLegend').append(label);}
+const trendSeries=[{exam:'ST1',label:'ST1',color:'#1669c4'},{exam:'ST2',label:'ST2',color:'#bd6400'},{exam:'TERM_EXAM',label:'Term Exam',color:'#7335a4'}];
+let trendView='comparison';
+for(const series of trendSeries){const label=node('span'),key=node('i',null,'trend-key');key.style.setProperty('--series',series.color);label.append(key,document.createTextNode(series.label));$('trendLegend').append(label);}
+for(const [id,view] of [['trendComparison','comparison'],['trendProgress','progress']])$(id).onclick=()=>{trendView=view;renderTrend();};
 function svgNode(tag,attrs={},label){const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(label!=null)el.textContent=label;return el;}
 function trendGroups(mode,values){
  if(!mode)return ['All'];
  const groups=mode==='gender'?['Male','Female']:['Arab','Non-Arab'];
  if(values.some(v=>v.group_name==='Not recorded'))groups.push('Not recorded');return groups;
 }
+function validAverage(v){return v&&v.average!=null&&Number.isFinite(Number(v.average))&&Number(v.average)>=0&&Number(v.average)<=100;}
+function pctText(n){return Number(n).toFixed(1)+'%';}
+function classLabel(c){return 'Grade '+c.grade+' '+c.section;}
+function pointMessage(c,series,v){return classLabel(c)+' · '+series.label+': '+pctText(v.average)+' ('+v.students+' scored students)';}
+function bindTrendMark(mark,message,detail){
+ mark.setAttribute('tabindex','0');mark.setAttribute('role','img');mark.setAttribute('aria-label',message);
+ mark.append(svgNode('title',{},message));for(const event of ['focus','pointerenter','click'])mark.addEventListener(event,()=>detail.textContent=message);
+}
+function renderComparison(wrap,classes,lookup,group){
+ const n=classes.length,width=Math.max(400,n*148+64),height=322,left=48,right=20,top=25,bottom=251;
+ const spacing=(width-left-right)/n,x=i=>left+(i+.5)*spacing,y=p=>bottom-(bottom-top)*p/100;
+ const scroll=node('div',null,'scroll'),detail=node('p','Select a bar to see the average and number of scored students.','trend-detail');detail.setAttribute('aria-live','polite');
+ const svg=svgNode('svg',{viewBox:'0 0 '+width+' '+height,class:'trend-svg',role:'group','aria-label':'Assessment comparison — '+group});svg.style.minWidth=width+'px';
+ for(const pct of [0,25,50,75,100])svg.append(svgNode('line',{x1:left,y1:y(pct),x2:width-right,y2:y(pct),stroke:'#e5dce9','stroke-width':1}),svgNode('text',{x:left-7,y:y(pct)+4,'text-anchor':'end','font-size':12,fill:'#534263'},pct+'%'));
+ classes.forEach((c,i)=>{
+  const center=x(i);
+  svg.append(svgNode('text',{x:center,y:bottom+20,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#30233f'},'Grade '+c.grade),svgNode('text',{x:center,y:bottom+37,'text-anchor':'middle','font-size':11,fill:'#534263'},c.section));
+  trendSeries.forEach((s,j)=>{
+   const v=lookup.get(c.class_id+'|'+s.exam),px=center+(j-1)*40;
+   if(!validAverage(v)){const missing=svgNode('text',{x:px,y:bottom-4,'text-anchor':'middle','font-size':12,fill:'#8d8298'},'—');missing.append(svgNode('title',{},classLabel(c)+' · '+s.label+': No saved scores'));svg.append(missing);return;}
+   const avg=Number(v.average),py=y(avg),bar=svgNode('rect',{x:px-15,y:avg===0?bottom-2:py,width:30,height:Math.max(2,bottom-py),rx:3,fill:s.color,class:'trend-bar'});
+   bindTrendMark(bar,pointMessage(c,s,v),detail);svg.append(bar,svgNode('text',{x:px,y:py-6,'text-anchor':'middle','font-size':10.5,'font-weight':700,fill:'#39254f'},pctText(avg)));
+  });
+ });
+ scroll.append(svg);wrap.append(scroll,detail);
+}
+function renderProgress(wrap,classes,lookup,group){
+ const grid=node('div',null,'progress-grid');
+ for(const c of classes){
+  const card=node('article',null,'progress-card');card.append(node('h4',classLabel(c)));
+  const points=trendSeries.map(s=>lookup.get(c.class_id+'|'+s.exam));
+  if(!points.some(validAverage)){card.append(node('p','No saved scores match these filters.','meta'));grid.append(card);continue;}
+  const left=34,right=252,top=20,bottom=132,x=i=>62+i*80,y=p=>bottom-(bottom-top)*p/100;
+  const svg=svgNode('svg',{viewBox:'0 0 268 161',role:'group','aria-label':classLabel(c)+' assessment progress — '+group});
+  const detail=node('p','Select a point to see its scored-student count.','trend-detail');detail.setAttribute('aria-live','polite');
+  for(const pct of [0,25,50,75,100])svg.append(svgNode('line',{x1:left,y1:y(pct),x2:right,y2:y(pct),stroke:'#e7dfee'}),svgNode('text',{x:left-5,y:y(pct)+3,'text-anchor':'end','font-size':9,fill:'#645570'},pct+'%'));
+  let path='',continuous=false;
+  points.forEach((v,i)=>{if(!validAverage(v)){continuous=false;return;}path+=(continuous?'L':'M')+x(i)+' '+y(Number(v.average))+' ';continuous=true;});
+  const change=validAverage(points[0])&&validAverage(points[2])?Number((Number(points[2].average)-Number(points[0].average)).toFixed(1)):null;
+  if(path)svg.append(svgNode('path',{d:path,fill:'none',stroke:change===null||change===0?'#745392':change>0?'#16865b':'#c83a4c','stroke-width':2.4,'stroke-linecap':'round','stroke-linejoin':'round'}));
+  trendSeries.forEach((s,i)=>{
+   const v=points[i],px=x(i);svg.append(svgNode('text',{x:px,y:bottom+17,'text-anchor':'middle','font-size':10,fill:'#534263'},s.label));
+   if(!validAverage(v)){const t=svgNode('text',{x:px,y:bottom-4,'text-anchor':'middle','font-size':11,fill:'#8d8298'},'—');t.append(svgNode('title',{},classLabel(c)+' · '+s.label+': No saved scores'));svg.append(t);return;}
+   const avg=Number(v.average),py=y(avg),point=svgNode('circle',{cx:px,cy:py,r:4.5,fill:s.color,stroke:'#fff','stroke-width':1.5,class:'trend-point'});
+   bindTrendMark(point,pointMessage(c,s,v),detail);svg.append(point,svgNode('text',{x:px,y:py-8,'text-anchor':'middle','font-size':10,'font-weight':700,fill:'#39254f'},pctText(avg)));
+  });
+  card.append(svg);
+  if(change!==null)card.append(node('div',(change>0?'+':'')+change.toFixed(1)+' percentage points · ST1 to Term Exam','progress-result'+(change>0?' up':change<0?' down':'')));
+  else card.append(node('div','ST1 to Term Exam change unavailable','progress-result'));
+  card.append(detail);grid.append(card);
+ }
+ wrap.append(grid);
+}
 function renderTrend(){
- const host=$('trendCharts');host.replaceChildren();
- const mode=$('compare').value,values=classTrend.filter(v=>v.mode===mode);
- $('trend').hidden=loading||!trendClasses.length||!values.length;
- if($('trend').hidden)return;
- const classes=trendClasses,groups=trendGroups(mode,values),n=classes.length;
- for(const group of groups){
+ const host=$('trendCharts');host.replaceChildren();const mode=$('compare').value,values=classTrend.filter(v=>v.mode===mode);
+ $('trendComparison').setAttribute('aria-pressed',String(trendView==='comparison'));$('trendProgress').setAttribute('aria-pressed',String(trendView==='progress'));
+ $('trendMethod').textContent=trendView==='comparison'?'Compare ST1, ST2 and Term Exam side by side for each class. Blank results are shown as dashes, not zeros. Scored-student counts may differ by assessment.':'Follow each class across ST1, ST2 and Term Exam. Missing results break the line; change is shown in percentage points when both endpoint scores exist. Scored-student counts may differ by assessment.';
+ $('trend').hidden=loading||!trendClasses.length||!values.length;if($('trend').hidden)return;
+ for(const group of trendGroups(mode,values)){
   const wrap=node('section',null,'trend-group');if(mode)wrap.append(node('h3',group));
-  const groupValues=values.filter(v=>v.group_name===group);
-  if(!groupValues.length){wrap.append(node('p','No saved scores match this group.','meta'));host.append(wrap);continue;}
+  const groupValues=values.filter(v=>v.group_name===group);if(!groupValues.length){wrap.append(node('p','No saved scores match this group.','meta'));host.append(wrap);continue;}
   const lookup=new Map(groupValues.map(v=>[v.class_id+'|'+v.exam,v]));
-  const width=Math.max(440,n*108+60),height=322,left=48,right=20,top=18,bottom=254;
-  const spacing=(width-left-right)/n,x=i=>left+(i+.5)*spacing,y=p=>bottom-(bottom-top)*p/100;
-  const scroll=node('div',null,'scroll'),detail=node('p','Select or hover over a point to see the class average and number of scored students.','trend-detail');
-  detail.setAttribute('aria-live','polite');
-  const svg=svgNode('svg',{viewBox:'0 0 '+width+' '+height,class:'trend-svg',role:'group','aria-label':'Class average by assessment — '+group});
-  svg.style.minWidth=width+'px';
-  for(const pct of [0,25,50,75,100]){
-   svg.append(svgNode('line',{x1:left,y1:y(pct),x2:width-right,y2:y(pct),stroke:'#e5dce9','stroke-width':1}),svgNode('text',{x:left-7,y:y(pct)+4,'text-anchor':'end','font-size':12,fill:'#534263'},pct+'%'));
-  }
-  classes.forEach((c,i)=>{svg.append(svgNode('text',{x:x(i),y:bottom+20,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#30233f'},'Grade '+c.grade),svgNode('text',{x:x(i),y:bottom+37,'text-anchor':'middle','font-size':11,fill:'#534263'},c.section));});
-  for(const series of trendSeries){
-   let path='',continuous=false;const points=[];
-   classes.forEach((c,i)=>{
-    const v=lookup.get(c.class_id+'|'+series.exam);
-    if(!v||v.average==null||!Number.isFinite(Number(v.average))){continuous=false;return;}
-    const avg=Number(v.average),px=x(i),py=y(avg);
-    path+=(continuous?'L':'M')+px+' '+py+' ';continuous=true;
-    points.push({c,v,avg,px,py});
-   });
-   if(path)svg.append(svgNode('path',{d:path,fill:'none',stroke:series.color,'stroke-width':2.6,'stroke-dasharray':series.dash,'stroke-linecap':'round','stroke-linejoin':'round'}));
-   for(const {c,v,avg,px,py} of points){
-    const message='Grade '+c.grade+' '+c.section+' · '+series.label+': '+avg.toFixed(1)+'% ('+v.students+' scored students)';
-    const point=svgNode('circle',{cx:px,cy:py,r:5,fill:series.color,stroke:'#fff','stroke-width':1.5,tabindex:0,role:'img','aria-label':message,class:'trend-point'});
-    point.append(svgNode('title',{},message));point.addEventListener('focus',()=>detail.textContent=message);point.addEventListener('pointerenter',()=>detail.textContent=message);point.addEventListener('click',()=>detail.textContent=message);svg.append(point);
-   }
-  }
-  scroll.append(svg);wrap.append(scroll,detail);host.append(wrap);
+  if(trendView==='comparison')renderComparison(wrap,trendClasses,lookup,group);else renderProgress(wrap,trendClasses,lookup,group);
+  host.append(wrap);
  }
 }
 function render(){
