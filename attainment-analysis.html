@@ -14,8 +14,8 @@ select,button{font:inherit}select,.action{border:1px solid #9a83ae;border-radius
 .legend{margin:15px 0 7px;align-items:center}.legend span{display:inline-flex;gap:6px;align-items:center}.swatch{width:12px;height:12px;border-radius:3px}
 .above{background:var(--above)}.minimum{background:var(--minimum)}.below{background:var(--below)}
 .target-key{width:24px;border-top:3px dashed #b37b00}.meta{color:#534263;font-size:13px;margin:8px 0}
-.scroll{overflow:auto}.plot{display:grid;grid-template-columns:repeat(12,minmax(75px,1fr));gap:8px;position:relative;min-width:1000px;padding-left:42px;--plot-height:280px}
-.plot.compare{grid-template-columns:repeat(12,minmax(125px,1fr));min-width:1600px}
+.scroll{overflow:auto}.plot{display:grid;gap:8px;position:relative;padding-left:42px;--plot-height:280px}
+
 .axis{position:absolute;left:0;top:0;height:var(--plot-height);width:100%;pointer-events:none}
 .axis span{position:absolute;left:0;width:36px;text-align:right;transform:translateY(-50%);font-size:11px;color:#564666}
 .axis .tick{position:absolute;left:41px;right:0;border-top:1px solid #e8e0ef}
@@ -99,7 +99,7 @@ const display=value=>String(value??'').trim()||'Not recorded';
 const node=(tag,label,cls)=>{const el=document.createElement(tag);if(label!=null)el.textContent=label;if(cls)el.className=cls;return el;};
 const departmentMode=new URLSearchParams(location.search).get('department')==='1';
 if(departmentMode){document.title='Department Term Attainment Analysis | UPS Marks System';document.querySelector('h1').textContent='Department Term Attainment Analysis';$('subject').options[0].textContent='All assigned subjects';}
-let rows=[],request=0,loading=true;
+let rows=[],offeredGrades=[],request=0,loading=true;
 const shortGroup={'Non-Arab':'Non-Arab',Male:'Male',Female:'Female',Arab:'Arab','Not recorded':'Unknown'};
 function openDetails(title,students){
  $('detailTitle').textContent=title;
@@ -145,19 +145,22 @@ function appendBreakdown(grade,group,counts,total){
 function render(){
  $('chart').replaceChildren();
  $('breakdownRows').replaceChildren();
- $('breakdown').hidden=loading||!rows.length;
- if(loading||!rows.length)return;
+ $('breakdown').hidden=loading||!offeredGrades.length;
+ if(loading||!offeredGrades.length)return;
  const mode=$('compare').value;
  let groups=mode==='gender'?['Male','Female']:mode==='arab'?['Arab','Non-Arab']:['All'];
  if(mode&&rows.some(row=>!groups.includes(display(row[mode]))))groups.push('Not recorded');
  const plot=node('div',null,'plot'+(mode?' compare':''));
+ const columnMin=mode?Math.max(125,groups.length*55):75;
+ plot.style.gridTemplateColumns='repeat('+offeredGrades.length+',minmax('+columnMin+'px,1fr))';
+ plot.style.minWidth=(42+offeredGrades.length*columnMin+Math.max(0,offeredGrades.length-1)*8)+'px';
  const axis=node('div',null,'axis');axis.setAttribute('aria-hidden','true');
  for(const n of [100,75,50,25,0]){
   const label=node('span',n+'%'),line=node('div',null,'tick'+(n===75?' threshold':''));
   label.style.top=line.style.top=(100-n)+'%';axis.append(label,line);
  }
  plot.append(axis);
- for(let grade=1;grade<=12;grade++){
+ for(const grade of offeredGrades){
   const students=rows.filter(row=>row.grade===grade);
   const gradeNode=node('section',null,'grade'),bars=node('div',null,'bars'),labels=node('div',null,'sublabels');
   for(const group of groups){
@@ -190,7 +193,7 @@ function render(){
 }
 async function loadAnalysis(){
  const ticket=++request;
- loading=true;rows=[];if($('students').open)$('students').close();render();
+ loading=true;rows=[];offeredGrades=[];if($('students').open)$('students').close();render();
  $('status').textContent='Loading saved scores…';
  const selected=$('subject').value;
  $('method').textContent=selected?'Each student is counted once. Blank scores are excluded.':'Each student is counted once using their average percentage across scored subjects. Blank scores are excluded.';
@@ -201,7 +204,8 @@ async function loadAnalysis(){
   $('subject').replaceChildren(new Option(departmentMode?'All assigned subjects':'All subjects',''),...data.subjects.map(s=>new Option(s.name,s.code)));
   $('subject').value=selected;
   rows=data.rows;
-  $('status').textContent=rows.length?rows.length+' scored students':'No saved scores match these filters.';
+  offeredGrades=[...new Set((data.grades||[]).map(Number).filter(g=>Number.isInteger(g)&&g>=1&&g<=12))].sort((a,b)=>a-b);
+  $('status').textContent=!offeredGrades.length?'No grades offer the selected subject.':rows.length?rows.length+' scored students':'No saved scores match these filters. Offered grades are shown with no scores.';
  }catch(error){
   if(ticket!==request)return;
   if(departmentMode)$('subject').replaceChildren(new Option('All assigned subjects',''));
