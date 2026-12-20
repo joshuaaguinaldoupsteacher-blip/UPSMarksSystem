@@ -935,10 +935,10 @@ async function loadSpecialSubmissionReadiness(){
   const {data,error}=await client.rpc('ups_my_specialized_submission_readiness_v1',{p_group_id:groupId,p_period_code:period});
   if(error)throw Error(error.message);
   if($('offering').value!=='SPECIAL:'+groupId||$('term').value!==period)return;
-  $('submissionState').textContent=data.status||'Draft';
+  $('submissionState').textContent=teacherRecordStatusLabel({status:data.status||'Unavailable',savedScores:readSavedScoreCount(data)});
   setClassRecordLocked(['submitted','approved'].includes(data.status));
   $('submissionStudents').textContent=data.students??'—';$('submissionAssessments').textContent=data.active_assessments??'—';
-  $('submissionScores').textContent='—';
+  $('submissionScores').textContent=readSavedScoreCount(data)??'—';
   $('submissionNotice').textContent=(data.ready_for_academic_review?'Ready for review. ':'Incomplete academic scores. ')+(data.missing_academic_scores??0)+' missing academic scores; '+(data.missing_behaviour_scores??0)+' missing Behaviour entries.';
   $('submitGrades').disabled=!data.ready_for_academic_review||data.status==='submitted'||data.status==='approved';
  }catch(e){$('submissionState').textContent='Unavailable';$('submissionNotice').textContent='Unable to check specialized readiness: '+e.message;}
@@ -2599,7 +2599,7 @@ async function refreshSubmissionStatus(){
   const {data,error}=await client.rpc('ups_grade_submission_status_v1',{p_class_subject_id:$('offering').value,p_grading_period_code:$('term').value});
   if(request!==submissionStatusRequest)return;
   if(error)throw Error(error.message);
-  $('submissionState').textContent=(data.status||'Unknown').replaceAll('_',' ');
+  $('submissionState').textContent=teacherRecordStatusLabel({status:data.status||'Unavailable',savedScores:readSavedScoreCount(data)});
   setClassRecordLocked(['submitted','approved'].includes(data.status));
   $('submissionStudents').textContent=data.active_students??'—';
   $('submissionAssessments').textContent=data.active_assessments??'—';
@@ -2869,6 +2869,32 @@ document.querySelectorAll('[data-home-action]').forEach(b=>b.addEventListener('c
 let teacherHomeRequest=0,teacherDashboardRows=[],teacherAccountEmail='',teacherAccountName='';
 let teacherPendingState={period:'',loading:true,unavailable:0};
 function isTeacherPending(row){return !!row.status&&!['submitted','approved','finalized','Not offered','Unavailable'].includes(row.status);}
+// Submission state and actual stored academic marks are separate concepts.
+function readSavedScoreCount(data){
+ const n=v=>v!==null&&v!==undefined&&v!==''&&Number.isSafeInteger(Number(v))&&Number(v)>=0?Number(v):null;
+ const count=n(data?.saved_scores);
+ if(count!==null)return count;
+ // Specialized readiness returns missing cells across its active roster and assessments.
+ const students=n(data?.students),assessments=n(data?.active_assessments),missing=n(data?.missing_academic_scores);
+ if(students===null||assessments===null||missing===null||missing>students*assessments)return null;
+ return students*assessments-missing;
+}
+function teacherRecordStatusLabel(row){
+ switch(row.status){
+  case 'submitted':return 'Submitted for Admin Checking';
+  case 'approved':return 'Approved';
+  case 'finalized':return 'Finalized';
+  case 'reopened':case 'returned':case 'rejected':return 'Returned for Revision';
+  case 'Not offered':return 'Not offered this term';
+  case 'Unavailable':return 'Status unavailable';
+ }
+ if(!row.status)return 'Checking status…';
+ if(row.savedScores===null||row.savedScores===undefined)return 'Marks status unavailable';
+ return row.savedScores===0?'Not Started':'Incomplete';
+}
+function teacherRecordStatusText(row){
+ return teacherRecordStatusLabel(row)+(row.savedScores==null?'':' · '+row.savedScores+' saved score '+(row.savedScores===1?'entry':'entries'))+(row.count==null?'':' · '+row.count+' students');
+}
 let departmentAvailable=false;
 
 function superPreviewAllowed(){return !!client&&hasManagementAccess&&$('manageTeachersLink').style.display!=='none';}
@@ -3014,17 +3040,17 @@ async function refreshTeacherHome(){
    if(!valid())return;
    const state=typeof status?.status==='string'?status.status.toLowerCase():null;
    if(!state)statusFailed=true;
-   teacherDashboardRows.push({...row,status:state||'Unavailable',count:people?.length??null});
+   teacherDashboardRows.push({...row,status:state||'Unavailable',savedScores:readSavedScoreCount(status),count:people?.length??null});
   }));
  }
  if(!valid())return;
  teacherPendingState={period,loading:false,unavailable:teacherDashboardRows.filter(row=>row.status==='Unavailable').length};
  stat('students',rosterFailed?null:ids.size);stat('pending',statusFailed?null:teacherDashboardRows.filter(isTeacherPending).length);
  if($('teacherHomeDialog').open&&$('teacherHomeDialog').dataset.kind==='pending')renderTeacherPending();
- $('th-note').textContent=period.replace('_',' ')+' · Unique students in assigned records · Pending tasks: records not submitted or approved.'+(rosterFailed||statusFailed?' Unavailable counts shown as —.':'');
+ $('th-note').textContent=period.replace('_',' ')+' · Unique students in assigned records · Pending tasks: records needing teacher action; submitted records are listed separately.'+(rosterFailed||statusFailed?' Unavailable counts shown as —.':'');
  const activity=$('th-activity');activity.replaceChildren();
  const shown=teacherDashboardRows.filter(x=>['submitted','approved','finalized'].includes(x.status)).slice(0,4);
- for(const row of shown){const el=node('div');el.className='ah-activity-row';el.append(node('strong',row.subject+' · '+row.status),node('small','Grade '+row.grade+' · '+row.section));activity.append(el);}
+ for(const row of shown){const el=node('div');el.className='ah-activity-row';el.append(node('strong',row.subject+' · '+teacherRecordStatusLabel(row)),node('small','Grade '+row.grade+' · '+row.section));activity.append(el);}
  if(!shown.length)activity.textContent='No submitted or approved records found for this term.';
 }
 function openTeacherRecord(id,target='dashboard'){
@@ -3039,21 +3065,26 @@ function renderTeacherPending(){
  const dialog=$('teacherHomeDialog'),body=$('th-dialog-body'),state=teacherPendingState;
  dialog.dataset.kind='pending';
  $('th-dialog-title').textContent='Pending Tasks';
- body.replaceChildren(node('p',(state.period||teacherPreview?.term||$('term').value||'TERM_1').replace('_',' ')+' · Class records to complete or submit for approval.'));
+ body.replaceChildren(node('p',(state.period||teacherPreview?.term||$('term').value||'TERM_1').replace('_',' ')+' · Class record completion and submission progress.'));
  if(state.loading){body.append(node('p','Checking the submission status of your assigned records…'));return;}
- const rows=teacherDashboardRows.filter(isTeacherPending).sort((a,b)=>Number(a.grade)-Number(b.grade)||String(a.section).localeCompare(String(b.section),undefined,{numeric:true})||String(a.subject).localeCompare(String(b.subject)));
- if(state.unavailable){body.append(node('p',state.unavailable+' record(s) could not be checked. The list below includes only confirmed pending records. Refresh the homepage to retry.'));}
- if(!rows.length){body.append(node('p',state.unavailable?'No confirmed pending tasks. Some submission statuses are unavailable.':'No pending tasks for this term. No assigned records currently require completion or submission.'));return;}
- body.append(node('p',rows.length+' pending class record'+(rows.length===1?'':'s')+'.'));
- for(const row of rows){
+ const sortRows=(rows)=>rows.slice().sort((a,b)=>Number(a.grade)-Number(b.grade)||String(a.section).localeCompare(String(b.section),undefined,{numeric:true})||String(a.subject).localeCompare(String(b.subject)));
+ const rows=sortRows(teacherDashboardRows.filter(isTeacherPending));
+ const submitted=sortRows(teacherDashboardRows.filter(row=>row.status==='submitted'));
+ if(state.unavailable){body.append(node('p',state.unavailable+' record(s) could not be checked. Refresh the homepage to retry.'));}
+ body.append(node('h3','Needs teacher action ('+rows.length+')'));
+ if(!rows.length)body.append(node('p',state.unavailable?'No confirmed pending tasks. Some submission statuses are unavailable.':'No pending tasks for this term.'));
+ function appendRecord(row){
   const el=node('div');el.className='th-record';
   const label=node('span');
-  const status=String(row.status).replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
-  label.append(node('strong','Grade '+row.grade+' · '+row.section+' · '+row.subject),node('small',status+(row.count==null?'':' · '+row.count+' students')));
-  const open=node('button',teacherPreview?'View record':'Open class record');open.type='button';
+  label.append(node('strong','Grade '+row.grade+' · '+row.section+' · '+row.subject),node('small',teacherRecordStatusText(row)));
+  const open=node('button',teacherPreview||row.status==='submitted'?'View record':'Open class record');open.type='button';
   open.onclick=()=>{dialog.dataset.kind='record';dialog.close();openTeacherRecord(row.id,'dashboard');};
   el.append(label,open);body.append(el);
  }
+ rows.forEach(appendRecord);
+ body.append(node('h3','Awaiting admin checking ('+submitted.length+')'));
+ if(!submitted.length)body.append(node('p','No records currently awaiting admin checking.'));
+ else submitted.forEach(appendRecord);
 }
 function teacherDetail(kind){
  const dialog=$('teacherHomeDialog');dialog.dataset.kind=kind;
@@ -3065,7 +3096,7 @@ function teacherDetail(kind){
   title.textContent=kind==='completion'?'Completion Monitoring':'My Classes & Subjects';
   const rows=teacherDashboardRows.length?teacherDashboardRows:teacherOfferings();
   if(!rows.length)body.append(node('p','No authorized class records.'));
-  for(const row of rows){const el=node('div');el.className='th-record';const label=node('span');label.append(node('strong','Grade '+row.grade+' · '+row.section+' · '+row.subject),node('small',(row.status||'Status loading')+(row.count==null?'':' · '+row.count+' students')));const open=node('button','Open');open.type='button';open.onclick=()=>{$('teacherHomeDialog').close();openTeacherRecord(row.id,kind==='completion'?'submissionPanel':'dashboard')};el.append(label,open);body.append(el);}
+  for(const row of rows){const el=node('div');el.className='th-record';const label=node('span');label.append(node('strong','Grade '+row.grade+' · '+row.section+' · '+row.subject),node('small',teacherRecordStatusText(row)));const open=node('button','Open');open.type='button';open.onclick=()=>{$('teacherHomeDialog').close();openTeacherRecord(row.id,kind==='completion'?'submissionPanel':'dashboard')};el.append(label,open);body.append(el);}
  }
  $('teacherHomeDialog').showModal();
 }
