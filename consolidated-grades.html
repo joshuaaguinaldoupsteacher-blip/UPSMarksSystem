@@ -3,6 +3,21 @@
 .report-title{display:flex;align-items:center;justify-content:center;gap:16px;text-align:left}.report-school-logo{display:block;width:74px;height:74px;object-fit:contain;flex:0 0 auto}@media print{.report-title{display:flex!important;align-items:center;justify-content:center;gap:11px;text-align:left;margin-bottom:14px}.report-school-logo{display:block!important;width:56px;height:56px;object-fit:contain;print-color-adjust:exact;-webkit-print-color-adjust:exact}.report-title h2{font-size:16px;margin:0 0 4px}.report-title p{font-size:10px;margin:0}}@media(max-width:560px){.report-school-logo{width:56px;height:56px}.report-title{gap:10px}}
 #studentCardControls button{margin:4px 4px 4px 0}
 @media print{#studentCardControls{display:none}}
+#cardPreview{margin:14px 0 0;background:#fff;border:1px solid #e4d8ef;border-radius:10px;overflow:hidden}
+#cardPreview .preview-header{padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;justify-content:space-between}
+#cardPreview .preview-header h4{margin:0;color:#51257a;font-size:16px}
+#cardPreview .preview-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#cardPreview .preview-tools button{margin:0;padding:7px 10px;font-size:13px}
+#cardPreview .preview-tools button[aria-pressed="true"]{background:#603486;color:white;border-color:#603486}
+#cardPreview .preview-tools button[aria-pressed="false"]{background:#f3eaf9;color:#51257a;border:1px solid #d9c6e9}
+#cardPreview .preview-tools label{font-size:13px;display:flex;gap:5px;align-items:center}
+#cardPreview .preview-tools select{margin:0;padding:6px;max-width:100%}
+#cardPreviewStatus{margin:0;padding:0 14px 12px;color:#65596f;font-size:13px;overflow-wrap:anywhere}
+#cardPreviewViewport{padding:10px;overflow:auto;max-height:min(76vh,980px);background:#eeeaf3;border-top:1px solid #e4d8ef}
+#cardPreviewStage{position:relative;margin:0 auto;background:#fff;box-shadow:0 2px 12px #37204b22;overflow:hidden}
+#cardPreviewStage iframe{position:absolute;top:0;left:0;display:block;border:0;transform-origin:top left;background:#fff}
+#cardPreviewViewport[hidden]{display:none}
+@media(max-width:560px){#cardPreviewViewport{padding:5px}#cardPreview .preview-header{padding:10px}#cardPreview .preview-tools{width:100%}}
 </style><style>
 @media screen{
 html{scrollbar-color:#cbb6e0 #f7f3fb}
@@ -29,7 +44,17 @@ body.management-embedded{max-width:none;margin:0;padding:clamp(10px,2vw,22px);ba
 </style></head><body><script>if(window.self!==window.top)document.body.classList.add('management-embedded');</script><h1>UPS Consolidated Student Grades</h1><p class="muted">Official consolidated term-grade report. Only approved and finalized academic grades are displayed. Behaviour is reported separately.</p><div id="login" class="panel"><label>School email <input id="email" type="email"></label><label>Password <input id="password" type="password"></label><button id="sign">Sign in</button><p id="loginStatus" role="status"></p></div><div id="report" class="panel"><div class="report-title"><img class="report-school-logo" src="data:image/png;base64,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" alt="Universal Philippine School logo"><div><h2>Consolidated Term Grade Report</h2><p id="reportHeader"></p></div></div><div class="report-controls"><label>Class <select id="class"></select></label><label>Term <select id="term"><option value="TERM_1">Term 1</option><option value="TERM_2">Term 2</option><option value="TERM_3">Term 3</option></select></label></div><div class="report-actions"><button id="refresh">Refresh</button> <button id="printReport" type="button" onclick="window.print()">Print Consolidated Report</button> <button id="exportExcel" type="button" disabled>Export to Excel (.xlsx)</button> <button id="logout">Sign out</button></div><p id="status" role="status"></p><div id="studentCardControls"><h3>Student Report Card</h3><div class="report-controls"><label>Report card class <select id="cardClass" disabled><option value="">Select class</option></select></label> <label>Student <select id="cardStudent" disabled><option value="">Select student</option></select></label> <label>Report card template <select id="cardTemplate"><option value="v1">Version 1 — Original (A4 landscape)</option><option value="v2">Version 2 — Purple &amp; Gold (A4 portrait)</option></select></label> </div><div class="report-actions"><button id="downloadCard" type="button" disabled>Download Student Report Card (.html)</button>
  <button id="downloadStudentPdf" type="button" disabled>Export Student Report Card as PDF</button>
  <button id="downloadClassPdf" type="button" disabled>Export Class Report Cards as PDF</button>
- </div><p id="cardStatus" role="status"></p></div><div class="scroll"><table><thead><tr id="gradeHead"><th>Student Name</th></tr></thead><tbody id="rows"></tbody></table></div><div class="signature-row" id="reportSignatures"><div class="signature-block"><div class="signature-label">Submitted by:</div><div class="signature-name"></div><div class="signature-line"></div><div class="signature-role">Subject Teacher</div></div><div class="signature-block"><div class="signature-label">Checked by:</div><div class="signature-name"></div><div class="signature-line"></div><div class="signature-role">Head of Department</div></div><div class="signature-block"><div class="signature-label">Approved by:</div><div class="signature-name">MR. JOSHUA REY V. AGUINALDO</div><div class="signature-line"></div><div class="signature-role">Academic Supervisor</div></div><div class="signature-block"><div class="signature-label">Approved by:</div><div class="signature-name">MR. PAUL BENEDICT N. YACAP</div><div class="signature-line"></div><div class="signature-role">School Principal</div></div></div></div><p class="standalone-nav"><a href="index.html">Return to UPS Marks</a></p><script type="module">import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';const db=createClient('https://gbrxtfrpthcgbfluriod.supabase.co','sb_publishable_vI2aQgqrBcWqwGcpkATnlA_fUZT4GaK',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}),$=id=>document.getElementById(id);let exportRows=null,exportClass=null,exportPeriod=null;
+ </div><p id="cardStatus" role="status"></p>
+<section id="cardPreview" aria-labelledby="cardPreviewHeading">
+ <div class="preview-header"><h4 id="cardPreviewHeading">Report Card Preview</h4><div class="preview-tools">
+ <button id="cardPreviewMarks" type="button" aria-pressed="true" disabled>Grades &amp; Values</button>
+ <button id="cardPreviewProfile" type="button" aria-pressed="false" disabled>Profile &amp; Attendance</button>
+ <label>Zoom <select id="cardPreviewZoom" disabled><option value="fit">Fit width</option><option value="actual">Actual size</option></select></label>
+ <button id="cardPreviewRefresh" type="button" disabled>Refresh preview</button>
+ </div></div>
+ <p id="cardPreviewStatus" role="status" aria-live="polite">Select a class and student to preview their report card. Only approved grades are shown.</p>
+ <div id="cardPreviewViewport" hidden><div id="cardPreviewStage"></div></div>
+</section></div><div class="scroll"><table><thead><tr id="gradeHead"><th>Student Name</th></tr></thead><tbody id="rows"></tbody></table></div><div class="signature-row" id="reportSignatures"><div class="signature-block"><div class="signature-label">Submitted by:</div><div class="signature-name"></div><div class="signature-line"></div><div class="signature-role">Subject Teacher</div></div><div class="signature-block"><div class="signature-label">Checked by:</div><div class="signature-name"></div><div class="signature-line"></div><div class="signature-role">Head of Department</div></div><div class="signature-block"><div class="signature-label">Approved by:</div><div class="signature-name">MR. JOSHUA REY V. AGUINALDO</div><div class="signature-line"></div><div class="signature-role">Academic Supervisor</div></div><div class="signature-block"><div class="signature-label">Approved by:</div><div class="signature-name">MR. PAUL BENEDICT N. YACAP</div><div class="signature-line"></div><div class="signature-role">School Principal</div></div></div></div><p class="standalone-nav"><a href="index.html">Return to UPS Marks</a></p><script type="module">import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';const db=createClient('https://gbrxtfrpthcgbfluriod.supabase.co','sb_publishable_vI2aQgqrBcWqwGcpkATnlA_fUZT4GaK',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}),$=id=>document.getElementById(id);let exportRows=null,exportClass=null,exportPeriod=null;
 const subjectPriority = [
  'FILIPINO', 'ENGLISH', 'ARABIC', 'ISLAMIC', 'MATH', 'SCIENCE', 'AP', 'MSCS',
  'HELE_TLE', 'COMPUTER', 'GMRC_VALUES', 'MAPE', 'MUSIC', 'ARTS', 'PE'
@@ -256,6 +281,88 @@ function buildStudentCardV2(report,schoolLogo,layout){
 
 let cardRequest = 0;
 let classListRequest = 0;
+// Preview has its own request lifecycle so it never interrupts a PDF or HTML export.
+let previewRequest=0,previewData=null,previewSelection=null,previewPage='marks',previewFrame=null,previewBounds=null;
+function clearPreview(message='Select a class and student to preview their report card. Only approved grades are shown.'){
+ previewRequest++;previewData=null;previewSelection=null;previewFrame=null;previewBounds=null;
+ $('cardPreviewStage').replaceChildren();
+ $('cardPreviewViewport').hidden=true;$('cardPreviewStatus').textContent=message;
+ for(const id of ['cardPreviewMarks','cardPreviewProfile','cardPreviewZoom'])$(id).disabled=true;
+ $('cardPreviewRefresh').disabled=!$('cardClass').value||!$('cardStudent').value;
+}
+function fitCardPreview(){
+ if(!previewFrame||!previewBounds||$('cardPreviewViewport').hidden)return;
+ const viewport=$('cardPreviewViewport'),stage=$('cardPreviewStage');
+ const style=getComputedStyle(viewport);
+ const available=Math.max(1,viewport.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight));
+ const scale=$('cardPreviewZoom').value==='actual'?1:Math.min(1,available/previewBounds.width);
+ stage.style.width=(previewBounds.width*scale)+'px';stage.style.height=(previewBounds.height*scale)+'px';
+ previewFrame.style.transform='scale('+scale+')';
+}
+function renderCardPreview(){
+ if(!previewData||previewSelection?.classId!==$('cardClass').value||previewSelection?.studentId!==$('cardStudent').value)return;
+ const version=$('cardTemplate').value==='v2'?'v2':'v1';
+ const page=previewPage,report=previewData,stage=$('cardPreviewStage'),viewport=$('cardPreviewViewport');
+ $('cardPreviewMarks').setAttribute('aria-pressed',String(page==='marks'));
+ $('cardPreviewProfile').setAttribute('aria-pressed',String(page==='profile'));
+ for(const id of ['cardPreviewMarks','cardPreviewProfile','cardPreviewZoom','cardPreviewRefresh'])$(id).disabled=false;
+ $('cardPreviewStatus').textContent='Rendering '+(page==='marks'?'grades and values':'profile and attendance')+'…';
+ viewport.hidden=false;previewBounds=null;stage.replaceChildren();stage.style.width='0px';stage.style.height='0px';
+ const frame=document.createElement('iframe');
+ previewFrame=frame;
+ frame.title=page==='marks'?'Student report card — grades and values':'Student report card — profile and attendance';
+ frame.setAttribute('sandbox','allow-same-origin');
+ // Same printable template, one page at a time; never run scripts or display download controls.
+ const pageRule=page==='marks'?'body > .sheet:not(:last-of-type)':'body > .sheet:not(:first-of-type)';
+ const previewCss='<style>.controls{display:none!important}html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:white!important}body > .sheet{margin:0!important}'+pageRule+'{display:none!important}</style>';
+ const html=buildStudentCard(report,document.querySelector('.report-school-logo').src,version).replace('</head>',previewCss+'</head>');
+ const initialWidth=Math.ceil((version==='v2'?210:297)*96/25.4);
+ frame.style.width=initialWidth+'px';frame.style.height='1200px';frame.style.visibility='hidden';
+ frame.onload=async()=>{
+  if(previewFrame!==frame)return;
+  try{
+   const doc=frame.contentDocument;
+   if(!doc)throw new Error('Could not open preview.');
+   await doc.fonts.ready;
+   if(previewFrame!==frame||!frame.isConnected)return;
+   const pages=[...doc.querySelectorAll('.sheet')];
+   const sheet=pages[page==='marks'?1:0];
+   if(!sheet||pages.length!==2)throw new Error('The report card layout is incomplete.');
+   const bounds=sheet.getBoundingClientRect(),width=Math.ceil(Math.max(bounds.width,sheet.scrollWidth)),height=Math.ceil(Math.max(bounds.height,sheet.scrollHeight));
+   if(!width||!height)throw new Error('The selected page could not be measured.');
+   previewBounds={width,height};
+   frame.style.width=width+'px';frame.style.height=height+'px';
+   viewport.hidden=false;viewport.scrollTop=0;viewport.scrollLeft=0;fitCardPreview();frame.style.visibility='visible';
+   $('cardPreviewStatus').textContent='Page '+(page==='marks'?'2':'1')+' of 2 · '+(version==='v2'?'Version 2 — Purple & Gold':'Version 1 — Original')+' · Only approved grades are displayed. Blank marks are not yet available on the official report.';
+  }catch(error){if(previewFrame===frame){viewport.hidden=true;$('cardPreviewStatus').textContent='Could not display report card. '+error.message;}}
+ };
+ frame.onerror=()=>{if(previewFrame===frame){viewport.hidden=true;$('cardPreviewStatus').textContent='Could not display the report card. Refresh preview to retry.';}};
+ // Install the handler before attaching the document to avoid stale load events.
+ frame.srcdoc=html;stage.append(frame);
+}
+async function loadCardPreview(){
+ const classId=$('cardClass').value,studentId=$('cardStudent').value;
+ clearPreview(classId&&studentId?'Loading student report card…':undefined);
+ if(!classId||!studentId)return;
+ const request=previewRequest;
+ try{
+  const {data,error}=await db.rpc('ups_student_report_card_v1',{p_class_id:classId,p_student_id:studentId});
+  if(request!==previewRequest||classId!==$('cardClass').value||studentId!==$('cardStudent').value)return;
+  if(error)throw error;
+  if(!data||!Array.isArray(data.periods)||!Array.isArray(data.subjects)||!Array.isArray(data.grades))throw new Error('Invalid report card response.');
+  previewData=data;previewSelection={classId,studentId};renderCardPreview();
+ }catch(error){
+  if(request===previewRequest){clearPreview('Could not load report card. '+error.message);}
+ }
+}
+$('cardPreviewMarks').onclick=()=>{previewPage='marks';renderCardPreview();};
+$('cardPreviewProfile').onclick=()=>{previewPage='profile';renderCardPreview();};
+$('cardPreviewZoom').onchange=fitCardPreview;
+$('cardPreviewRefresh').onclick=()=>void loadCardPreview();
+$('cardTemplate').addEventListener('change',()=>{if(previewData)renderCardPreview();});
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(fitCardPreview).observe($('cardPreviewViewport'));
+else window.addEventListener('resize',fitCardPreview);
+db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')clearPreview();});
 let pdfExportActive = false;
 function updatePdfButtons() {
  const students = $('cardStudent');
@@ -394,6 +501,7 @@ function resetStudentCard() {
  $('cardStudent').replaceChildren(new Option('Select student', ''));
  $('cardStudent').disabled = true;
  $('downloadCard').disabled = true;
+ clearPreview();
  updatePdfButtons();
 }
 $('cardStudent').addEventListener('change', () => {
@@ -401,6 +509,7 @@ $('cardStudent').addEventListener('change', () => {
  $('cardStatus').textContent = '';
  $('downloadCard').disabled = pdfExportActive || !$('cardStudent').value;
  updatePdfButtons();
+ void loadCardPreview();
 });
 $('downloadCard').addEventListener('click', async () => {
  const classId = $('cardClass').value;
