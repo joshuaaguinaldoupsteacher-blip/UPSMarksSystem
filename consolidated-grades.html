@@ -172,7 +172,7 @@ function buildStudentCard(report, schoolLogo, version = "v1") {
  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <title>UPS Student Report Card</title><style>
  @page{size:A4 landscape;margin:0}
- *{box-sizing:border-box}body{margin:0;background:#e9e6ee;color:#171321;font:10pt Arial,sans-serif}
+ *{box-sizing:border-box}body{margin:0;background:#e9e6ee;color:#171321;font:10pt Helvetica,Arial,sans-serif;letter-spacing:normal;word-spacing:normal}
  .controls{padding:12px;text-align:center}.controls button{font:inherit;padding:6px 14px}
  .sheet{width:297mm;min-height:210mm;padding:8mm;background:#fff;margin:0 auto 12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10mm}
  h1{font-size:16pt;color:#51257a;margin:0}h2{font-size:11pt;text-align:center;margin:0 0 3mm}h3{font-size:10pt;text-align:center;margin:0 0 3mm}
@@ -249,17 +249,17 @@ function buildStudentCardV2(report,schoolLogo,layout){
  const rowCount=subjects.reduce((n,s)=>n+1+s.components.size,0);
  const density=rowCount>21?' v2-dense':rowCount>16?' v2-compact':'';
  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UPS Student Report Card — Version 2</title><style>
- @page{size:A4 portrait;margin:0}*{box-sizing:border-box}body{margin:0;background:#ece9f0;color:#211b29;font:10pt Arial,Helvetica,sans-serif}
+ @page{size:A4 portrait;margin:0}*{box-sizing:border-box}body{margin:0;background:#ece9f0;color:#211b29;font:10pt Helvetica,Arial,sans-serif;letter-spacing:normal;word-spacing:normal}
  .controls{text-align:center;padding:10px}.controls button{padding:8px 14px;font:inherit}
  .sheet{position:relative;width:210mm;min-height:297mm;margin:0 auto 12px;padding:8mm 8mm 10mm;background:white;border:.25mm solid #c9c0d1;display:flex;flex-direction:column;gap:3.1mm}
  .v2-top-rule,.v2-bottom-rule{position:absolute;left:0;right:0;height:4mm;background:linear-gradient(135deg,#56217b 0%,#56217b 13%,#e2b74f 13%,#e2b74f 15%,#fff 15%,#fff 85%,#e2b74f 85%,#e2b74f 87%,#56217b 87%);pointer-events:none}
  .v2-top-rule{top:0}.v2-bottom-rule{bottom:0;transform:rotate(180deg)}
  .v2-brand{display:grid;grid-template-columns:31mm minmax(0,1fr) 27mm;align-items:center;gap:3mm;min-height:37mm}
  .v2-brand img{display:block;width:30mm;height:30mm;object-fit:contain;justify-self:center}.v2-brand img:last-child{width:27mm;height:13.808571mm}
- .v2-brand-center{text-align:center;min-width:0}.v2-brand h1{font:bold 20pt Georgia,serif;color:#4b1d69;line-height:1.12;margin:0;padding-bottom:2mm;border-bottom:.6mm solid #d9ad43}
- .v2-location{font-size:9pt;letter-spacing:2px;font-weight:bold;margin:2mm 0 3mm;color:#4b1d69}
- .v2-title{background:#4d1d70;border-left:2mm solid #e2b74f;border-right:2mm solid #e2b74f;color:white;padding:2mm 1mm;font:bold 13pt Georgia,serif;text-align:center}
- .v2-band{font-size:11pt;line-height:1.25;text-align:left;margin:0 0 1mm;background:#522277;color:white;border-radius:1.4mm 1.4mm .6mm .6mm;padding:1.7mm 3mm;letter-spacing:.15px}
+ .v2-brand-center{text-align:center;min-width:0}.v2-brand h1{font:bold 20pt Helvetica,Arial,sans-serif;color:#4b1d69;line-height:1.12;margin:0;padding-bottom:2mm;border-bottom:.6mm solid #d9ad43}
+ .v2-location{font-size:9pt;letter-spacing:normal;font-weight:bold;margin:2mm 0 3mm;color:#4b1d69}
+ .v2-title{background:#4d1d70;border-left:2mm solid #e2b74f;border-right:2mm solid #e2b74f;color:white;padding:2mm 1mm;font:bold 13pt Helvetica,Arial,sans-serif;text-align:center}
+ .v2-band{font-size:11pt;line-height:1.25;text-align:left;margin:0 0 1mm;background:#522277;color:white;border-radius:1.4mm 1.4mm .6mm .6mm;padding:1.7mm 3mm;letter-spacing:normal}
  .v2-profile,.v2-box{border:.25mm solid #8e7b9e;border-radius:1.4mm;overflow:hidden}.v2-profile .v2-band,.v2-box .v2-band{margin:0;border-radius:0}
  .v2-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1mm 5mm;padding:2.5mm}
  .v2-field{display:grid;grid-template-columns:24mm minmax(0,1fr);gap:2mm;align-items:start;font-size:9.2pt;min-width:0}.v2-field-full{grid-column:1/-1}.v2-field-full span{white-space:normal;line-height:1.35}
@@ -276,8 +276,8 @@ function buildStudentCardV2(report,schoolLogo,layout){
  .v2-cert-body{padding:3mm;font-size:9pt;line-height:1.5}.v2-cert-body p{margin:0 0 2mm}.v2-line{display:inline-block;border-bottom:.25mm solid #66596e;min-width:25mm;height:3mm;vertical-align:baseline}
  .v2-contact{font-size:7.6pt;line-height:1.4;text-align:center;margin-top:auto;color:#574764;border-top:.25mm solid #d2c5df;padding-top:2mm}
  .v2-results-head{display:flex;gap:3mm;align-items:center;justify-content:space-between;border-bottom:.65mm solid #dfb64d;padding:0 0 2mm;margin-top:1mm}
- .v2-results-head h1{font:bold 17pt Georgia,serif;color:#4b1d69;margin:0}.v2-results-head p{margin:1mm 0 0;font-size:8.5pt;letter-spacing:1px;font-weight:bold}.v2-year{background:#542477;color:white;font-size:9pt;font-weight:bold;border-left:2mm solid #dfb64d;padding:2mm 3mm;white-space:nowrap}
- .v2-identity{font-size:9pt;color:#4b3b58;margin:0;line-height:1.3}.v2-marks{font-size:8.6pt}.v2-marks th,.v2-marks td{padding:1.1mm 1.1mm;min-height:4mm}.v2-marks col:first-child{width:42%}.v2-marks col:last-child{width:13%}.v2-marks tbody tr:nth-child(even){background:#f8f4fb}.v2-marks tbody th{font-weight:600}.v2-marks td:nth-last-child(2){font-weight:bold}.v2-marks .component th{font-weight:normal;padding-left:5mm}.v2-marks .average{background:#e2d0f2!important;font-weight:bold}.v2-marks .average th{font-weight:bold}
+ .v2-results-head h1{font:bold 17pt Helvetica,Arial,sans-serif;color:#4b1d69;margin:0}.v2-results-head p{margin:1mm 0 0;font-size:8.5pt;letter-spacing:normal;font-weight:bold}.v2-year{background:#542477;color:white;font-size:9pt;font-weight:bold;border-left:2mm solid #dfb64d;padding:2mm 3mm;white-space:nowrap}
+ .v2-identity{font-size:9pt;color:#4b3b58;margin:0;line-height:1.3}.v2-marks{font-size:8.6pt}.v2-marks th,.v2-marks td{padding:1.1mm 1.1mm;min-height:4mm}.v2-marks col:first-child{width:42%}.v2-marks col:last-child{width:13%}.v2-marks tbody tr:nth-child(even){background:#f8f4fb}.v2-marks tbody th{font-weight:bold}.v2-marks td:nth-last-child(2){font-weight:bold}.v2-marks .component th{font-weight:normal;padding-left:5mm}.v2-marks .average{background:#e2d0f2!important;font-weight:bold}.v2-marks .average th{font-weight:bold}
  .v2-values{font-size:8.4pt}.v2-values col:first-child{width:22%}.v2-values col:nth-child(2){width:48%}.v2-values tbody th{background:#e9def2;font-weight:bold;text-align:center}.v2-values .behavioral-statement{text-align:left;overflow-wrap:anywhere}.v2-values td{padding:2mm 1.4mm}.v2-values tbody tr:nth-child(even) td{background:#fbf8fd}
  .v2-legend{display:flex;align-items:center;gap:2mm;background:#f0e7f7;font-size:8pt;line-height:1.4;margin-top:1mm}.v2-legend b{background:#70418e;color:white;padding:2mm}.v2-legend span{padding:1.5mm 1mm}
  .v2-compact .v2-marks{font-size:8pt}.v2-compact .v2-marks td,.v2-compact .v2-marks th{padding:.8mm 1mm}.v2-dense{gap:2mm}.v2-dense .v2-marks{font-size:7.5pt}.v2-dense .v2-marks td,.v2-dense .v2-marks th{padding:.6mm .8mm}.v2-dense .v2-values td{padding:1.2mm 1mm}
@@ -404,15 +404,16 @@ async function appendReportPages(pdf, html, frame, html2canvas, firstCard, orien
  if (sheets.length !== 2) throw new Error('The report card should contain two pages.');
 
  for (const [index, sheet] of sheets.entries()) {
-  const canvas = await html2canvas(sheet, {scale:2, backgroundColor:'#ffffff', logging:false});
+  // Capture at 288dpi on A4; lossless PNG keeps small glyph edges and spaces sharp.
+  const canvas = await html2canvas(sheet, {scale:3, backgroundColor:'#ffffff', logging:false});
   if (!firstCard || index > 0) pdf.addPage('a4',orientation);
   const width = pdf.internal.pageSize.getWidth();
   const height = pdf.internal.pageSize.getHeight();
   const ratio = Math.min(width / canvas.width, height / canvas.height);
   const imageWidth = canvas.width * ratio;
   const imageHeight = canvas.height * ratio;
-  pdf.addImage(canvas.toDataURL('image/jpeg',0.94),'JPEG',
-   (width-imageWidth)/2,(height-imageHeight)/2,imageWidth,imageHeight);
+  pdf.addImage(canvas.toDataURL('image/png'),'PNG',
+   (width-imageWidth)/2,(height-imageHeight)/2,imageWidth,imageHeight,undefined,'FAST');
   canvas.width = canvas.height = 0;
  }
 }
