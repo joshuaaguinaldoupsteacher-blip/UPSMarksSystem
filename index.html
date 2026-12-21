@@ -459,7 +459,7 @@ body.analysis-home-open #adminHome .ah-main{min-width:0;background:#f2eafb}
 body.analysis-home-open #adminHome #embeddedManagement{margin:0!important;border:0!important;box-shadow:none!important;border-radius:0;background:#f2eafb}
 body.analysis-home-open #adminHome .management-workspace-head{display:none}
 body.analysis-home-open #adminHome .ah-sidebar nav button:first-child{background:transparent}
-body.analysis-home-open #adminHome .ah-sidebar nav button[data-home-action="analysis"]{background:linear-gradient(100deg,#8238bb,#a05bce)}
+body.analysis-home-open:not(.reports-home-open) #adminHome .ah-sidebar nav button[data-home-action="analysis"],body.reports-home-open #adminHome .ah-sidebar nav button[data-home-action="reports"]{background:linear-gradient(100deg,#8238bb,#a05bce)}
 body.analysis-home-open #adminHome .ah-top{padding:12px 18px}
 body.analysis-home-open #adminHome .ah-top strong{font-size:17px}
 @media(max-width:600px){#managementMenu [data-manage]{font-size:12px;padding:7px 9px}}
@@ -1466,14 +1466,18 @@ const managedPages={'grade-approvals.html':'Grade Submission Review','teacher-ac
 let activeManagementPage=null;
 const managementOrigin=document.createComment("management workspace original position");
 $('embeddedManagement').before(managementOrigin);
-function attachAnalysisHome(){
+function attachAnalysisHome(filename){
  const workspace=$('embeddedManagement'),host=document.querySelector('#adminHome .ah-main');
  if(workspace.parentNode!==host){stopManagementSizing();$('managementFrame').removeAttribute('src');host.append(workspace);}
  $('adminHome').classList.remove('hidden');$('adminHomeBack').classList.add('hidden');document.body.classList.add('admin-home-open','analysis-home-open');
+ document.body.classList.toggle('reports-home-open',filename==='consolidated-grades.html');
+ for(const button of document.querySelectorAll('#adminHome .ah-sidebar nav button[data-home-action]'))button.removeAttribute('aria-current');
+ const current=document.querySelector('#adminHome .ah-sidebar nav button[data-home-action="'+(filename==='consolidated-grades.html'?'reports':'analysis')+'"]');if(current)current.setAttribute('aria-current','page');
 }
 function restoreManagementOrigin(){
  const workspace=$('embeddedManagement');
- document.body.classList.remove('analysis-home-open');
+ document.body.classList.remove('analysis-home-open','reports-home-open');
+ for(const button of document.querySelectorAll('#adminHome .ah-sidebar nav button[aria-current]'))button.removeAttribute('aria-current');
  if(workspace.parentNode!==managementOrigin.parentNode)managementOrigin.after(workspace);
 }
 const classPanels=['dashboard','overview','serverPanel','draftPanel','recordPanel','specialRecords','attainmentPanel','submissionPanel','mapeTermPanel','mapeAnnualPanel'];
@@ -1481,7 +1485,7 @@ function openManagementPage(filename){
  if(!allowLeaveRecord())return;
  if(!$('managementMenu')||$('managementMenu').classList.contains('hidden')||!Object.hasOwn(managedPages,filename))return;
  if(filename==='teacher-accounts.html'&&$('manageTeachersLink').style.display==='none')return;
- if(filename==='attainment-analysis.html'&&hasManagementAccess&&!teacherView){attachAnalysisHome();}
+ if(['attainment-analysis.html','consolidated-grades.html'].includes(filename)&&hasManagementAccess&&!teacherView){attachAnalysisHome(filename);}
  else if(document.body.classList.contains('analysis-home-open')){closeManagementPage();hideAdminHome();}
  activeManagementPage=filename;
  document.body.classList.add('management-full-page');
@@ -1490,7 +1494,7 @@ function openManagementPage(filename){
  $('embeddedManagement').classList.remove('hidden');
  $('showClassRecords').style.display='';
  for(const b of document.querySelectorAll('[data-manage]'))b.setAttribute('aria-pressed',String(b.dataset.manage===filename));
- const frame=$('managementFrame'),managementUrl=filename+(filename==='attainment-analysis.html'?'?ups_ui=assessment-comparison-progress-20261219-v1':filename==='teacher-completion.html'?'?ups_ui=completion-percentages-20261207':'?ups_ui=management-layout-20261207');
+ const frame=$('managementFrame'),managementUrl=filename+(filename==='attainment-analysis.html'?'?ups_ui=assessment-comparison-progress-20261219-v1':filename==='teacher-completion.html'?'?ups_ui=completion-percentages-20261207':filename==='consolidated-grades.html'?'?ups_ui=consolidated-dashboard-20261221-v1':'?ups_ui=management-layout-20261207');
  frame.title=managedPages[filename];
  if(frame.getAttribute('src')!==managementUrl){
   $('managementLoading').hidden=false;
@@ -2853,6 +2857,7 @@ document.querySelectorAll('[data-home-action]').forEach(b=>b.addEventListener('c
  if(action==='assign'){if(!$('openSubjectAssignment').classList.contains('hidden'))$('openSubjectAssignment').click();return;}
  if(action==='values'){if(adviserClasses.length)$('openValues').click();return;}
  if(action==='analysis'){openManagementPage('attainment-analysis.html');return;}
+ if(action==='reports'){openManagementPage('consolidated-grades.html');return;}
  if(action==='preview'){void chooseTeacherPreview();return;}
  hideAdminHome();
  if(action==='teacher'){setTeacherView(true);showTeacherHome();return;}
