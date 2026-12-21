@@ -216,8 +216,8 @@ function buildStudentCard(report, schoolLogo, version = "v1") {
  </div>
  <dl><dt>Name</dt><dd class="wide">${htmlText(report.name)}</dd>
  <dt>Grade</dt><dd>${htmlText(report.grade)}</dd><dt>Section</dt><dd>${htmlText(report.section)}</dd>
- <dt>Age</dt><dd></dd><dt>Gender</dt><dd>${htmlText(report.gender)}</dd>
- <dt>School year</dt><dd class="wide">${htmlText(report.year)}</dd></dl>
+ <dt>Age</dt><dd>${htmlText(report.age??'')}</dd><dt>Gender</dt><dd>${htmlText(report.gender)}</dd>
+ <dt>School year</dt><dd>${htmlText(report.year)}</dd><dt>eSIS Number</dt><dd>${htmlText(report.esis_number??'')}</dd></dl>
  <p>Dear Parents,</p><p>This report shows your child’s progress in the different learning areas. Please contact the school if you would like to discuss your child’s progress.</p>
  ${signatures}<h3>Certificate of Transfer</h3><p class="field">Admitted to grade <span></span> Section <span></span></p>
  <p class="field">Eligible for admission to grade <span></span></p>${signatures}
@@ -261,7 +261,7 @@ function buildStudentCardV2(report,schoolLogo,layout){
  .v2-title{background:#4d1d70;border-left:2mm solid #e2b74f;border-right:2mm solid #e2b74f;color:white;padding:2mm 1mm;font:bold 13pt Georgia,serif;text-align:center}
  .v2-band{font-size:11pt;line-height:1.25;text-align:left;margin:0 0 1mm;background:#522277;color:white;border-radius:1.4mm 1.4mm .6mm .6mm;padding:1.7mm 3mm;letter-spacing:.15px}
  .v2-profile,.v2-box{border:.25mm solid #8e7b9e;border-radius:1.4mm;overflow:hidden}.v2-profile .v2-band,.v2-box .v2-band{margin:0;border-radius:0}
- .v2-fields{display:grid;grid-template-columns:1fr 1fr;gap:1.5mm 5mm;padding:3mm}
+ .v2-fields{display:grid;grid-template-columns:1fr 1fr;gap:1mm 5mm;padding:2.5mm}
  .v2-field{display:grid;grid-template-columns:24mm 1fr;gap:2mm;align-items:start;font-size:9.2pt;min-width:0}
  .v2-field b{background:#e9def2;padding:1.2mm 2mm}.v2-field span{padding:1.2mm 0;border-bottom:.25mm solid #cfc3da;overflow-wrap:anywhere}
  .v2-note{display:grid;grid-template-columns:39mm 1fr;gap:3mm;align-items:center;padding:3mm;background:#f2e8f9;border-radius:1.4mm;font-size:9pt;line-height:1.35}
@@ -285,7 +285,7 @@ function buildStudentCardV2(report,schoolLogo,layout){
  </style></head><body><div class="controls"><button type="button" onclick="window.print()">Print / Save as PDF</button></div>
  <section class="sheet">${decor}
  <header class="v2-brand"><img alt="Universal Philippine School logo" src="${htmlText(schoolLogo)}"><div class="v2-brand-center"><h1>Universal Philippine School</h1><div class="v2-location">AL AIN · UAE</div><div class="v2-title">STUDENT REPORT CARD</div></div><img alt="Department of Education logo" src="${depEdLogo}"></header>
- <div class="v2-profile">${band('STUDENT PROFILE')}<div class="v2-fields">${profileField('Name',report.name)}${profileField('Gender',report.gender)}${profileField('Grade',report.grade==null?'':'Grade '+report.grade)}${profileField('Age',report.age??'')}${profileField('Section',report.section)}${profileField('School Year',report.year)}</div></div>
+ <div class="v2-profile">${band('STUDENT PROFILE')}<div class="v2-fields">${profileField('Name',report.name)}${profileField('Gender',report.gender)}${profileField('Grade',report.grade==null?'':'Grade '+report.grade)}${profileField('Age',report.age??'')}${profileField('Section',report.section)}${profileField('School Year',report.year)}${profileField('eSIS Number',report.esis_number??'')}</div></div>
  <div class="v2-note"><b>A NOTE TO PARENTS / GUARDIANS</b><p>${note}</p></div>
  <div>${band('REPORT ON ATTENDANCE')}<table class="v2-attendance"><thead><tr><th>Month</th>${months.map(m=>'<th>'+m+'</th>').join('')}</tr></thead><tbody>${['School Days','Days Present','Days Absent'].map(label=>'<tr><th>'+label+'</th>'+'<td></td>'.repeat(months.length)+'</tr>').join('')}</tbody></table></div>
  <div class="v2-box">${band('PARENT / GUARDIAN’S SIGNATURE')}<div class="v2-guardian">${signatureTerms}</div></div>
