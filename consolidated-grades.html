@@ -165,7 +165,7 @@ function buildStudentCard(report, schoolLogo, version = "v1") {
    '<td>' + htmlText(report.observedValues?.[period]?.[ratingIndex] ?? '') + '</td>'
   ).join('');
   const group = index ? '' : '<th rowspan="' + statements.length + '">' + htmlText(name) + '</th>';
-  return '<tr>' + group + '<td>' + htmlText(statement) + '</td>' + ratings + '</tr>';
+  return '<tr>' + group + '<td class="behavioral-statement">' + htmlText(statement) + '</td>' + ratings + '</tr>';
  }).join('')).join('');
  if(version==='v2')return buildStudentCardV2(report,schoolLogo,{labels,gradeRows,averages,finalAverage,cells,observedRows,subjects});
  const signatures = '<div class="signatures"><span>Teacher / Adviser</span><span>School Principal</span></div>';
@@ -179,8 +179,8 @@ function buildStudentCard(report, schoolLogo, version = "v1") {
  p{margin:0 0 3mm;line-height:1.4}.left,.right{min-width:0}
  .brand{display:grid;grid-template-columns:16mm minmax(0,1fr) 25mm;gap:3mm;align-items:center;margin-bottom:5mm;padding-bottom:3mm;border-bottom:.35mm solid #51257a}
  .brand img{display:block;object-fit:contain;justify-self:center}.brand .school-logo{width:16mm;height:16mm}.brand .deped-logo{width:25mm;height:12.785714mm}.brand h1{font-size:14pt}.brand p{margin:1mm 0 0}
- dl{display:grid;grid-template-columns:max-content 1fr max-content 1fr;gap:1.5mm 3mm;align-items:baseline;margin:0 0 5mm}
- dt{font-weight:bold}dd{margin:0;border-bottom:1px solid #928a9b;min-height:4mm}.wide{grid-column:2/-1}
+ dl{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content minmax(0,1fr);gap:1.5mm 3mm;align-items:baseline;margin:0 0 5mm}
+ dt{font-weight:bold}dd{margin:0;border-bottom:1px solid #928a9b;min-height:4mm;min-width:0;overflow-wrap:anywhere}.wide{grid-column:2/-1}
  table{width:100%;border-collapse:collapse}td,th{border:.25mm solid #4d4558;padding:1.25mm;text-align:center}
  thead th{background:#ede5f4;color:#27143a}tbody th{text-align:left}
  .attendance{font-size:7pt;table-layout:fixed}.attendance th:first-child{width:22mm}.attendance th:last-child{width:11mm}.attendance td{height:9mm}
@@ -191,7 +191,7 @@ function buildStudentCard(report, schoolLogo, version = "v1") {
  .marks{font-size:8.5pt;table-layout:fixed}.marks col:first-child{width:39%}.marks col:last-child{width:15%}
  .marks th,.marks td{overflow-wrap:anywhere}.component th{padding-left:5mm;font-weight:normal}
  .average{font-weight:bold;background:#ede5f4}.values{font-size:8.5pt;table-layout:fixed}
- .values col:first-child{width:25%}.values col:nth-child(2){width:48%}.values tbody td,.values tbody th{padding:2.5mm 1.5mm}
+ .values col:first-child{width:25%}.values col:nth-child(2){width:48%}.values .behavioral-statement{text-align:left;overflow-wrap:anywhere}.values tbody td,.values tbody th{padding:2.5mm 1.5mm}
  .results-header{min-height:13mm;text-align:center;padding-bottom:2mm}
  .results-header h2{margin-bottom:1mm}.subhead{font-size:9pt;margin:0}
  .marks,.values{height:170mm}.marks thead tr,.values thead tr{height:9mm}
@@ -216,7 +216,7 @@ function buildStudentCard(report, schoolLogo, version = "v1") {
  </div>
  <dl><dt>Name</dt><dd class="wide">${htmlText(report.name)}</dd>
  <dt>Grade</dt><dd>${htmlText(report.grade)}</dd><dt>Section</dt><dd>${htmlText(report.section)}</dd>
- <dt>Age</dt><dd>${htmlText(report.age??'')}</dd><dt>Gender</dt><dd>${htmlText(report.gender)}</dd>
+ <dt>Gender</dt><dd>${htmlText(report.gender)}</dd><dt>Age</dt><dd>${htmlText(report.age??'')}</dd>
  <dt>School year</dt><dd>${htmlText(report.year)}</dd><dt>eSIS Number</dt><dd>${htmlText(report.esis_number??'')}</dd></dl>
  <p>Dear Parents,</p><p>This report shows your child’s progress in the different learning areas. Please contact the school if you would like to discuss your child’s progress.</p>
  ${signatures}<h3>Certificate of Transfer</h3><p class="field">Admitted to grade <span></span> Section <span></span></p>
@@ -230,7 +230,7 @@ function buildStudentCard(report, schoolLogo, version = "v1") {
  <tbody>${gradeRows}<tr class="average"><th scope="row">General Average</th>${cells(averages, grade=>grade.toFixed(2))}<td>${finalAverage}</td><td></td></tr></tbody></table>
  </div><div class="right"><header class="results-header"><h2>Report on Learner’s Observed Values</h2></header>
  <table class="values"><colgroup><col><col><col span="${labels.length}"></colgroup>
- <thead><tr><th scope="col">Core Values</th><th scope="col">Behavior Statements</th>${labels.map(label=>'<th scope="col">'+htmlText(label)+'</th>').join('')}</tr></thead>
+ <thead><tr><th scope="col">Core Values</th><th scope="col" class="behavioral-statement">Behavior Statements</th>${labels.map(label=>'<th scope="col">'+htmlText(label)+'</th>').join('')}</tr></thead>
  <tbody>${observedRows}</tbody></table><p class="legend">AO · Always Observed &nbsp; SO · Sometimes Observed<br>RO · Rarely Observed &nbsp; NO · Not Observed</p>
  </div></section></body></html>`;
 }
@@ -242,7 +242,7 @@ function buildStudentCardV2(report,schoolLogo,layout){
  const band=title=>'<h2 class="v2-band">'+title+'</h2>';
  const year=htmlText(report.year);
  const signature=role=>'<div class="v2-sign"><span></span><small>'+role+'</small></div>';
- const profileField=(label,value)=>'<div class="v2-field"><b>'+label+'</b><span>'+htmlText(value)+'</span></div>';
+ const profileField=(label,value,full=false)=>'<div class="v2-field'+(full?' v2-field-full':'')+'"><b>'+label+'</b><span>'+htmlText(value)+'</span></div>';
  const signatureTerms=labels.map(label=>'<div><b>'+htmlText(label)+'</b>'+signature('Signature over Printed Name')+'</div>').join('');
  const decor='<div class="v2-top-rule"></div><div class="v2-bottom-rule"></div>';
  const note='This report card shows your child’s learning progress, attendance, and observed values for the school year. We encourage your continued guidance and support in nurturing your child’s academic growth and character formation.';
@@ -261,8 +261,8 @@ function buildStudentCardV2(report,schoolLogo,layout){
  .v2-title{background:#4d1d70;border-left:2mm solid #e2b74f;border-right:2mm solid #e2b74f;color:white;padding:2mm 1mm;font:bold 13pt Georgia,serif;text-align:center}
  .v2-band{font-size:11pt;line-height:1.25;text-align:left;margin:0 0 1mm;background:#522277;color:white;border-radius:1.4mm 1.4mm .6mm .6mm;padding:1.7mm 3mm;letter-spacing:.15px}
  .v2-profile,.v2-box{border:.25mm solid #8e7b9e;border-radius:1.4mm;overflow:hidden}.v2-profile .v2-band,.v2-box .v2-band{margin:0;border-radius:0}
- .v2-fields{display:grid;grid-template-columns:1fr 1fr;gap:1mm 5mm;padding:2.5mm}
- .v2-field{display:grid;grid-template-columns:24mm 1fr;gap:2mm;align-items:start;font-size:9.2pt;min-width:0}
+ .v2-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1mm 5mm;padding:2.5mm}
+ .v2-field{display:grid;grid-template-columns:24mm minmax(0,1fr);gap:2mm;align-items:start;font-size:9.2pt;min-width:0}.v2-field-full{grid-column:1/-1}.v2-field-full span{white-space:normal;line-height:1.35}
  .v2-field b{background:#e9def2;padding:1.2mm 2mm}.v2-field span{padding:1.2mm 0;border-bottom:.25mm solid #cfc3da;overflow-wrap:anywhere}
  .v2-note{display:grid;grid-template-columns:39mm 1fr;gap:3mm;align-items:center;padding:3mm;background:#f2e8f9;border-radius:1.4mm;font-size:9pt;line-height:1.35}
  .v2-note b{color:#57237b;border-right:.35mm solid #a28ab6;padding-right:3mm;font-size:10pt}.v2-note p{margin:0}
@@ -278,14 +278,14 @@ function buildStudentCardV2(report,schoolLogo,layout){
  .v2-results-head{display:flex;gap:3mm;align-items:center;justify-content:space-between;border-bottom:.65mm solid #dfb64d;padding:0 0 2mm;margin-top:1mm}
  .v2-results-head h1{font:bold 17pt Georgia,serif;color:#4b1d69;margin:0}.v2-results-head p{margin:1mm 0 0;font-size:8.5pt;letter-spacing:1px;font-weight:bold}.v2-year{background:#542477;color:white;font-size:9pt;font-weight:bold;border-left:2mm solid #dfb64d;padding:2mm 3mm;white-space:nowrap}
  .v2-identity{font-size:9pt;color:#4b3b58;margin:0;line-height:1.3}.v2-marks{font-size:8.6pt}.v2-marks th,.v2-marks td{padding:1.1mm 1.1mm;min-height:4mm}.v2-marks col:first-child{width:42%}.v2-marks col:last-child{width:13%}.v2-marks tbody tr:nth-child(even){background:#f8f4fb}.v2-marks tbody th{font-weight:600}.v2-marks td:nth-last-child(2){font-weight:bold}.v2-marks .component th{font-weight:normal;padding-left:5mm}.v2-marks .average{background:#e2d0f2!important;font-weight:bold}.v2-marks .average th{font-weight:bold}
- .v2-values{font-size:8.4pt}.v2-values col:first-child{width:22%}.v2-values col:nth-child(2){width:48%}.v2-values tbody th{background:#e9def2;font-weight:bold;text-align:center}.v2-values tbody td:nth-child(2){text-align:left}.v2-values td{padding:2mm 1.4mm}.v2-values tbody tr:nth-child(even) td{background:#fbf8fd}
+ .v2-values{font-size:8.4pt}.v2-values col:first-child{width:22%}.v2-values col:nth-child(2){width:48%}.v2-values tbody th{background:#e9def2;font-weight:bold;text-align:center}.v2-values .behavioral-statement{text-align:left;overflow-wrap:anywhere}.v2-values td{padding:2mm 1.4mm}.v2-values tbody tr:nth-child(even) td{background:#fbf8fd}
  .v2-legend{display:flex;align-items:center;gap:2mm;background:#f0e7f7;font-size:8pt;line-height:1.4;margin-top:1mm}.v2-legend b{background:#70418e;color:white;padding:2mm}.v2-legend span{padding:1.5mm 1mm}
  .v2-compact .v2-marks{font-size:8pt}.v2-compact .v2-marks td,.v2-compact .v2-marks th{padding:.8mm 1mm}.v2-dense{gap:2mm}.v2-dense .v2-marks{font-size:7.5pt}.v2-dense .v2-marks td,.v2-dense .v2-marks th{padding:.6mm .8mm}.v2-dense .v2-values td{padding:1.2mm 1mm}
  @media print{body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}.controls{display:none}.sheet{margin:0;break-after:page;min-height:296.5mm}.sheet:last-child{break-after:auto}tr{break-inside:avoid}}
  </style></head><body><div class="controls"><button type="button" onclick="window.print()">Print / Save as PDF</button></div>
  <section class="sheet">${decor}
  <header class="v2-brand"><img alt="Universal Philippine School logo" src="${htmlText(schoolLogo)}"><div class="v2-brand-center"><h1>Universal Philippine School</h1><div class="v2-location">AL AIN · UAE</div><div class="v2-title">STUDENT REPORT CARD</div></div><img alt="Department of Education logo" src="${depEdLogo}"></header>
- <div class="v2-profile">${band('STUDENT PROFILE')}<div class="v2-fields">${profileField('Name',report.name)}${profileField('Gender',report.gender)}${profileField('Grade',report.grade==null?'':'Grade '+report.grade)}${profileField('Age',report.age??'')}${profileField('Section',report.section)}${profileField('School Year',report.year)}${profileField('eSIS Number',report.esis_number??'')}</div></div>
+ <div class="v2-profile">${band('STUDENT PROFILE')}<div class="v2-fields">${profileField('Name',report.name,true)}${profileField('Grade',report.grade==null?'':'Grade '+report.grade)}${profileField('Section',report.section)}${profileField('Gender',report.gender)}${profileField('Age',report.age??'')}${profileField('School Year',report.year)}${profileField('eSIS Number',report.esis_number??'')}</div></div>
  <div class="v2-note"><b>A NOTE TO PARENTS / GUARDIANS</b><p>${note}</p></div>
  <div>${band('REPORT ON ATTENDANCE')}<table class="v2-attendance"><thead><tr><th>Month</th>${months.map(m=>'<th>'+m+'</th>').join('')}</tr></thead><tbody>${['School Days','Days Present','Days Absent'].map(label=>'<tr><th>'+label+'</th>'+'<td></td>'.repeat(months.length)+'</tr>').join('')}</tbody></table></div>
  <div class="v2-box">${band('PARENT / GUARDIAN’S SIGNATURE')}<div class="v2-guardian">${signatureTerms}</div></div>
@@ -296,7 +296,7 @@ function buildStudentCardV2(report,schoolLogo,layout){
  <section class="sheet${density}">${decor}<header class="v2-results-head"><div><h1>Universal Philippine School</h1><p>STUDENT REPORT CARD</p></div><div class="v2-year">SCHOOL YEAR: ${year}</div></header>
  <p class="v2-identity">${htmlText(report.name)} · Grade ${htmlText(report.grade)} · ${htmlText(report.section)}</p>
  <div>${band('REPORT ON LEARNING PROGRESS')}<table class="v2-marks"><colgroup><col><col span="${labels.length+1}"><col></colgroup><thead><tr><th>Learning Area / Subject</th>${termHeads}<th>Final Grade</th><th>Remarks</th></tr></thead><tbody>${gradeRows}<tr class="average"><th>General Average</th>${cells(averages,grade=>grade.toFixed(2))}<td>${finalAverage}</td><td></td></tr></tbody></table></div>
- <div>${band('REPORT ON LEARNER’S OBSERVED VALUES')}<table class="v2-values"><colgroup><col><col><col span="${labels.length}"></colgroup><thead><tr><th>Core Values</th><th>Behavioral Statements</th>${termHeads}</tr></thead><tbody>${observedRows}</tbody></table></div>
+ <div>${band('REPORT ON LEARNER’S OBSERVED VALUES')}<table class="v2-values"><colgroup><col><col><col span="${labels.length}"></colgroup><thead><tr><th>Core Values</th><th class="behavioral-statement">Behavioral Statements</th>${termHeads}</tr></thead><tbody>${observedRows}</tbody></table></div>
  <div class="v2-legend"><b>LEGEND:</b><span>AO – Always Observed · SO – Sometimes Observed · RO – Rarely Observed · NO – Not Observed</span></div></section></body></html>`;
 }
 
