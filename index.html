@@ -1599,7 +1599,7 @@ function openManagementPage(filename){
  $('embeddedManagement').classList.remove('hidden');
  $('showClassRecords').style.display='';
  for(const b of document.querySelectorAll('[data-manage]'))b.setAttribute('aria-pressed',String(b.dataset.manage===filename));
- const frame=$('managementFrame'),managementUrl=filename+(filename==='attainment-analysis.html'?'?ups_ui=assessment-comparison-progress-20261219-v1':filename==='teacher-completion.html'?'?ups_ui=completion-percentages-20261207':filename==='consolidated-grades.html'?'?ups_ui=all-grades-with-blanks-20261222-v3':'?ups_ui=management-layout-20261207');
+ const frame=$('managementFrame'),managementUrl=filename+(filename==='attainment-analysis.html'?'?ups_ui=assessment-comparison-progress-20261219-v1':filename==='teacher-completion.html'?'?ups_ui=completion-percentages-20261207':filename==='consolidated-grades.html'?'?ups_ui=all-grades-esis-20261222-v4':'?ups_ui=management-layout-20261207');
  frame.title=managedPages[filename];
  if(frame.getAttribute('src')!==managementUrl){
   $('managementLoading').hidden=false;
@@ -3093,7 +3093,7 @@ function openDepartmentAnalysis(){if(!teacherHomeAllowed()||!departmentAvailable
 const adviserReportDialog=$('adviserReportDialog');
 $('closeAdviserReport').onclick=()=>adviserReportDialog.close();
 adviserReportDialog.addEventListener('close',()=>$('adviserReportFrame').removeAttribute('src'));
-function openAdviserReportPreview(){if(!client||teacherPreview||!adviserClasses.length||!allowLeaveRecord())return;$('adviserReportFrame').src='consolidated-grades.html?adviser=1&ui=20261222-v3';adviserReportDialog.showModal();}
+function openAdviserReportPreview(){if(!client||teacherPreview||!adviserClasses.length||!allowLeaveRecord())return;$('adviserReportFrame').src='consolidated-grades.html?adviser=1&ui=20261222-v4';adviserReportDialog.showModal();}
 $('openAdviserReport').onclick=openAdviserReportPreview;
 function teacherHomeAllowed(){return !!client&&(!hasManagementAccess||teacherView);}
 function hideTeacherHome(back=true){teacherHomeRequest++;setDepartmentAvailable(false);if(departmentDialog.open)departmentDialog.close();if(adviserReportDialog.open)adviserReportDialog.close();document.body.classList.remove('teacher-home-open');$('teacherHome').classList.add('hidden');$('teacherHomeBack').classList.toggle('hidden',!back||!teacherHomeAllowed());}
