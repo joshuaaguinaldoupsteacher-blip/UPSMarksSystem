@@ -1599,7 +1599,7 @@ function openManagementPage(filename){
  $('embeddedManagement').classList.remove('hidden');
  $('showClassRecords').style.display='';
  for(const b of document.querySelectorAll('[data-manage]'))b.setAttribute('aria-pressed',String(b.dataset.manage===filename));
- const frame=$('managementFrame'),managementUrl=filename+(filename==='attainment-analysis.html'?'?ups_ui=subject-attainment-pdf-20261222-v1':filename==='teacher-completion.html'?'?ups_ui=completion-percentages-20261207':filename==='consolidated-grades.html'?'?ups_ui=all-grades-grade-level-20261222-v5':'?ups_ui=management-layout-20261207');
+ const frame=$('managementFrame'),managementUrl=filename+(filename==='attainment-analysis.html'?'?ups_ui=all-subject-attainment-pdf-20261222-v2':filename==='teacher-completion.html'?'?ups_ui=completion-percentages-20261207':filename==='consolidated-grades.html'?'?ups_ui=all-grades-grade-level-20261222-v5':'?ups_ui=management-layout-20261207');
  frame.title=managedPages[filename];
  if(frame.getAttribute('src')!==managementUrl){
   $('managementLoading').hidden=false;
@@ -3089,7 +3089,7 @@ function setDepartmentAvailable(available){departmentAvailable=available;documen
 const departmentDialog=$('departmentAnalysisDialog');
 $('closeDepartmentAnalysis').onclick=()=>departmentDialog.close();
 departmentDialog.addEventListener('close',()=>$('departmentAnalysisFrame').removeAttribute('src'));
-function openDepartmentAnalysis(){if(!teacherHomeAllowed()||!departmentAvailable||!allowLeaveRecord())return;$('departmentAnalysisFrame').src='attainment-analysis.html?department=1&ui=subject-attainment-pdf-20261222-v1';departmentDialog.showModal();}
+function openDepartmentAnalysis(){if(!teacherHomeAllowed()||!departmentAvailable||!allowLeaveRecord())return;$('departmentAnalysisFrame').src='attainment-analysis.html?department=1&ui=all-subject-attainment-pdf-20261222-v2';departmentDialog.showModal();}
 const adviserReportDialog=$('adviserReportDialog');
 $('closeAdviserReport').onclick=()=>adviserReportDialog.close();
 adviserReportDialog.addEventListener('close',()=>$('adviserReportFrame').removeAttribute('src'));
