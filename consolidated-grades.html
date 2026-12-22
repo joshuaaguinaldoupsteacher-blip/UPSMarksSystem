@@ -589,7 +589,7 @@ function csvField(value){
 }
 function allGradesCsv(records){
  const sorted=[...records.values()].sort((a,b)=>a.name.localeCompare(b.name)||a.subject.localeCompare(b.subject)||a.studentId.localeCompare(b.studentId));
- return ['Name,Subject,Mark',...sorted.map(x=>[x.name,x.subject,x.mark].map(csvField).join(','))].join('\r\n')+'\r\n';
+ return ['eSIS Number,Name,Subject,Mark',...sorted.map(x=>[x.esisNumber,x.name,x.subject,x.mark].map(csvField).join(','))].join('\r\n')+'\r\n';
 }
 function collectAllGrades(records,data,classLabel){
  const grade=Number((classLabel.match(/Grade\s+(\d+)/i)||[])[1]);
@@ -598,16 +598,18 @@ function collectAllGrades(records,data,classLabel){
   if(row.subject_name==='Behaviour')continue;
   const name=String(row.student_name??''),subject=reportSubjectName(String(row.subject_name??''),grade),studentId=String(row.student_id??'');
   if(!studentId||!name.trim()||!subject.trim())throw new Error('A student or subject is missing its identifying information.');
+  const esisNumber=String(row.esis_number??'').trim();
+  if(esisNumber&&!/^\d+$/.test(esisNumber))throw new Error('An invalid eSIS number was returned. Correct the student record before exporting.');
   // A malformed spreadsheet formula must not be exported as a name or subject.
   if(/^[\s]*[=+@\-\t\r\n]/.test(name)||/^[\s]*[=+@\-\t\r\n]/.test(subject))throw new Error('A name or subject starts with a spreadsheet formula character. Correct the record before exporting.');
   const mark=row.grade===null||row.grade===undefined||row.grade===''?null:Number(row.grade);
   if(mark!==null&&!Number.isFinite(mark))throw new Error('An invalid numeric grade was returned.');
   const key=JSON.stringify([studentId,subject]),existing=records.get(key);
   if(existing){
-   if(existing.name!==name||existing.mark!==mark)throw new Error('Conflicting grades exist for a student and subject. Resolve them before exporting.');
+   if(existing.name!==name||existing.mark!==mark||existing.esisNumber!==esisNumber)throw new Error('Conflicting grades exist for a student and subject. Resolve them before exporting.');
    continue;
   }
-  records.set(key,{studentId,name,subject,mark});
+  records.set(key,{studentId,esisNumber,name,subject,mark});
  }
 }
 let allGradesRequest=0,allGradesBusy=false;
@@ -631,7 +633,7 @@ async function exportAllGrades(){
   for(let i=0;i<classes.length;i++){
    ensureCurrent();const c=classes[i];
    status.textContent='Preparing '+termLabel+' CSV · class '+(i+1)+' of '+classes.length+'…';
-   const {data,error}=await db.rpc('ups_consolidated_grades_v1',{p_class_id:c.id,p_period_code:term});
+   const {data,error}=await db.rpc('ups_admin_all_grades_csv_v1',{p_class_id:c.id,p_period_code:term});
    ensureCurrent();if(error)throw new Error(c.label+': '+error.message);
    collectAllGrades(records,data,c.label);
   }
@@ -641,9 +643,10 @@ async function exportAllGrades(){
   const studentNames=new Map();
   for(const row of exported){if(!studentNames.has(row.name))studentNames.set(row.name,new Set());studentNames.get(row.name).add(row.studentId);}
   const duplicateNames=[...studentNames.values()].filter(ids=>ids.size>1).length;
+  const missingEsis=new Set(exported.filter(x=>!x.esisNumber).map(x=>x.studentId)).size;
   const url=URL.createObjectURL(new Blob([allGradesCsv(records)],{type:'text/csv;charset=utf-8'}));
   const a=document.createElement('a');a.href=url;a.download='UPS_All_Grades_'+term+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
-  status.textContent=termLabel+' CSV exported · '+exported.length+' subject entries · '+studentCount+' students · '+classes.length+' classes · '+(exported.length-blankCount)+' recorded marks · '+blankCount+' blank marks'+'.'+(duplicateNames?' Warning: '+duplicateNames+' student name(s) are shared by different students; verify these before uploading.':'');
+  status.textContent=termLabel+' CSV exported · '+exported.length+' subject entries · '+studentCount+' students · '+classes.length+' classes · '+(exported.length-blankCount)+' recorded marks · '+blankCount+' blank marks'+'.'+(missingEsis?' Warning: '+missingEsis+' student(s) have no stored eSIS number; their eSIS cells are blank.':'')+(duplicateNames?' Warning: '+duplicateNames+' student name(s) are shared by different students; verify these before uploading.':'');
  }catch(e){if(request===allGradesRequest)status.textContent='Could not export all grades. No partial CSV was downloaded. '+(e?.message||e);}
  finally{if(request===allGradesRequest){allGradesBusy=false;button.disabled=previewOnly||!$('class').options.length;button.textContent='Export All Grades (CSV)';}}
 }
