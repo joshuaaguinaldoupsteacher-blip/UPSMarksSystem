@@ -615,13 +615,18 @@ async function exportAllGrades(){
  if(previewOnly||allGradesBusy)return;
  const button=$('exportAllGrades'),status=$('allGradesStatus');
  const term=$('term').value,termLabel=$('term').selectedOptions[0]?.textContent||term;
- const classes=[...$('class').options].filter(o=>o.value).map(o=>({id:o.value,label:o.textContent||'Class'}));
- if(!classes.length||!term)return;
+ if(!term)return;
  allGradesBusy=true;
  const request=++allGradesRequest;
  const ensureCurrent=()=>{if(request!==allGradesRequest||previewOnly)throw new Error('Export cancelled.');};
  button.disabled=true;button.textContent='Preparing CSV…';status.hidden=false;
  try{
+  status.textContent='Loading all assigned classes for '+termLabel+'…';
+  const roster=await db.rpc('ups_student_report_roster_v1');
+  ensureCurrent();if(roster.error)throw new Error(roster.error.message);
+  if(!Array.isArray(roster.data))throw new Error('Invalid class roster response.');
+  const classes=[...new Map(roster.data.filter(c=>c.id).map(c=>[c.id,{id:c.id,label:c.label||'Class'}])).values()];
+  if(!classes.length){status.textContent='No active classes found. No CSV file was downloaded.';return;}
   const records=new Map();
   for(let i=0;i<classes.length;i++){
    ensureCurrent();const c=classes[i];
@@ -631,14 +636,14 @@ async function exportAllGrades(){
    collectAllGrades(records,data,c.label);
   }
   ensureCurrent();
-  const exported=[...records.values()],blankCount=exported.filter(x=>x.mark===null).length;
+  const exported=[...records.values()],blankCount=exported.filter(x=>x.mark===null).length,studentCount=new Set(exported.map(x=>x.studentId)).size;
   if(!exported.length){status.textContent='No assigned academic subjects for '+termLabel+'. No CSV file was downloaded.';return;}
   const studentNames=new Map();
   for(const row of exported){if(!studentNames.has(row.name))studentNames.set(row.name,new Set());studentNames.get(row.name).add(row.studentId);}
   const duplicateNames=[...studentNames.values()].filter(ids=>ids.size>1).length;
   const url=URL.createObjectURL(new Blob([allGradesCsv(records)],{type:'text/csv;charset=utf-8'}));
   const a=document.createElement('a');a.href=url;a.download='UPS_All_Grades_'+term+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
-  status.textContent=termLabel+' CSV exported · '+exported.length+' subject entries from '+classes.length+' classes · '+(exported.length-blankCount)+' recorded marks · '+blankCount+' blank marks'+'.'+(duplicateNames?' Warning: '+duplicateNames+' student name(s) are shared by different students; verify these before uploading.':'');
+  status.textContent=termLabel+' CSV exported · '+exported.length+' subject entries · '+studentCount+' students · '+classes.length+' classes · '+(exported.length-blankCount)+' recorded marks · '+blankCount+' blank marks'+'.'+(duplicateNames?' Warning: '+duplicateNames+' student name(s) are shared by different students; verify these before uploading.':'');
  }catch(e){if(request===allGradesRequest)status.textContent='Could not export all grades. No partial CSV was downloaded. '+(e?.message||e);}
  finally{if(request===allGradesRequest){allGradesBusy=false;button.disabled=previewOnly||!$('class').options.length;button.textContent='Export All Grades (CSV)';}}
 }
