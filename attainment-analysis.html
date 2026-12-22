@@ -94,7 +94,7 @@ main,.management-embedded main{max-width:1600px;margin:auto}
 .filter-card label{display:grid;grid-template-columns:90px minmax(0,1fr);align-items:center;gap:8px;font-weight:650;font-size:13px}
 .filter-card select{background:#fff;border:1px solid #bba8cf;border-radius:7px;width:100%;min-width:0;height:36px;padding:6px;color:#2d1d40}
 .filter-card .action{width:100%;padding:10px 12px;color:white;background:linear-gradient(100deg,#7835a7,#592591);border:0;border-radius:9px;font-size:14px;text-align:center;margin-top:6px;min-height:42px}
-.filter-card .action:hover{filter:brightness(.94)}.filter-card #exportSubjectPdf{background:white;border:1px solid #7644a0;color:#592591}.filter-card .action:disabled{opacity:.48;cursor:not-allowed}#pdfExportStatus{grid-column:1/-1;margin:0;overflow-wrap:anywhere}#pdfExportStatus:empty{display:none}
+.filter-card .action:hover{filter:brightness(.94)}.filter-card #exportSubjectPdf,.filter-card #exportAllSubjectsPdf{background:white;border:1px solid #7644a0;color:#592591}.filter-card .action:disabled{opacity:.48;cursor:not-allowed}#pdfExportStatus{grid-column:1/-1;margin:0;overflow-wrap:anywhere}#pdfExportStatus:empty{display:none}
 .chart-content{display:grid;grid-template-columns:minmax(0,1fr) 119px;gap:12px;align-items:center}
 .chart-content .legend{grid-column:2;grid-row:1;display:grid;gap:12px;margin:0;font-size:11px;line-height:1.3}
 .chart-content #chart{grid-column:1;grid-row:1;min-width:0;padding:8px 0 0}
@@ -158,6 +158,7 @@ main,.management-embedded main{max-width:1600px;margin:auto}
 <label>Compare by<select id="compare"><option value="">Grade overall</option><option value="arab">Arab / Non-Arab</option><option value="gender">Male / Female</option></select></label>
 <button class="action" id="refresh" type="button">Apply filters</button>
 <button class="action" id="exportSubjectPdf" type="button" title="Select a specific subject to export its complete term analysis" disabled>Export Subject PDF</button>
+<button class="action" id="exportAllSubjectsPdf" type="button" title="Export every available subject for the selected term in one PDF" disabled>Export All Subjects PDF</button>
 <p id="pdfExportStatus" class="meta" role="status" aria-live="polite"></p>
 </div></section>
 <section class="analysis-card analysis-chart-card" aria-labelledby="gradeChartTitle"><h2 id="gradeChartTitle">Attainment by Grade</h2>
@@ -425,53 +426,80 @@ function pdfProgress(classes,lookup){
 }
 function pdfChunks(xs,size){const chunks=[];for(let i=0;i<xs.length;i+=size)chunks.push(xs.slice(i,i+size));return chunks;}
 const subjectPdfCss='@page{size:A4 landscape;margin:9mm}*{box-sizing:border-box}html,body{margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;color:#272033;background:#eee8f5;font-size:10pt}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}main{max-width:279mm;margin:0 auto}.sheet{background:white;position:relative;min-height:190mm;padding:0 0 7mm;break-after:page;page-break-after:always;display:flex;flex-direction:column;gap:1mm}.sheet:last-child{break-after:auto;page-break-after:auto}.pdf-header{border-top:2mm solid #592b86;padding:1.4mm 0 1.4mm;border-bottom:1px solid #d9cce7}.pdf-school{font-size:9pt;color:#6b5978;font-weight:bold}.pdf-header h1{margin:1mm 0 0;font-size:16pt;line-height:1.13;color:#462169}.pdf-header p{margin:1mm 0 0;font-size:9pt;color:#514564}.pdf-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:2.5mm;margin:1mm 0}.pdf-kpis>div{border:1px solid #e1d7eb;background:#f8f4fc;border-radius:2mm;padding:1mm 3mm}.pdf-kpis span{display:block;color:#5c4e67;font-size:8pt}.pdf-kpis strong{display:block;color:#49216d;font-size:13pt;margin-top:.5mm}h2{font-size:10.5pt;color:#49216d;margin:.8mm 0 .2mm}h3{font-size:10pt;color:#49216d;margin:0 0 1mm}.pdf-chart{width:100%;display:flex;justify-content:center;overflow:hidden}.pdf-chart svg{display:block;width:100%;height:auto;font-family:Arial,Helvetica,sans-serif;fill:#272033}.attainment-chart svg{height:46mm}.comparison-chart svg{height:67mm}.pdf-legend{display:flex;gap:4mm;flex-wrap:wrap;justify-content:center;font-size:8pt;margin:0 0 1mm}.pdf-legend span{display:flex;align-items:center;gap:1mm}.pdf-legend i{width:3mm;height:2.5mm;border-radius:.5mm;display:inline-block}table{width:100%;border-collapse:collapse;font-size:8.5pt;table-layout:auto}th,td{border:1px solid #ded5e7;text-align:center;padding:.65mm 2mm;line-height:1.1}th{background:#e9dcf5;color:#472368;font-weight:bold}td:first-child{text-align:left;font-weight:bold}tbody tr:nth-child(even){background:#f8f5fb}th:first-child{text-align:left}.pdf-note{font-size:8pt;color:#655873;margin:1mm 0;line-height:1.25}.pdf-footer{position:absolute;bottom:0;left:0;right:0;border-top:1px solid #ded5e7;padding:1mm 0 0;display:flex;justify-content:space-between;color:#655873;font-size:8pt}.pdf-empty{padding:9mm;border:1px solid #ded5e7;background:#faf7fd;text-align:center;color:#655873;border-radius:2mm;margin:5mm 0}.pdf-empty.small{padding:5mm;margin:0}.pdf-progress-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3mm}.pdf-progress-grid article{border:1px solid #ded5e7;border-radius:2mm;padding:2mm;min-width:0}.pdf-progress-grid article .pdf-chart svg{height:40mm}.pdf-progress-grid p{margin:1mm 0 0;color:#5d4e6c;font-size:8pt}.pdf-toolbar{position:sticky;top:0;background:#ede2f7;padding:10px;display:flex;justify-content:center;gap:12px;z-index:2}.pdf-toolbar button{background:#592b86;color:white;border:0;border-radius:6px;padding:9px 18px;font-weight:bold;cursor:pointer}@media screen{.sheet{max-width:279mm;margin:12px auto;padding:5mm 5mm 14mm;min-height:190mm;box-shadow:0 2px 10px #4a326725}.pdf-footer{bottom:3mm;left:5mm;right:5mm}}@media print{html,body{background:white}.pdf-toolbar{display:none!important}.sheet{margin:0;padding:0 0 6mm;min-height:190mm;break-inside:avoid;page-break-inside:avoid}.pdf-footer{bottom:0}}';
-function buildSubjectPdf(subject,term,results){
- const sections=[];
- for(let i=0;i<pdfExamList.length;i++)sections.push({name:pdfExamList[i].label+' · Attainment Analysis',body:pdfGradeAttainment(results[i])});
- const {classes,lookup}=pdfClassData(results);
- if(!classes.length||![...lookup.values()].some(validAverage))sections.push({name:'Class Average by Assessment',body:'<div class="pdf-empty">'+pdfNoScores+'</div>'});
+
+function buildSubjectPdfSections(subject,results,compactEmpty=false){
+ const sections=[],{classes,lookup}=pdfClassData(results);
+ const hasScores=results.some(d=>d.rows.length>0)||[...lookup.values()].some(validAverage);
+ if(compactEmpty&&!hasScores)return [{subject,name:'ST1 · ST2 · Term Exam',body:'<h2>Assessment Results</h2><div class="pdf-empty">'+pdfNoScores+'</div>'}];
+ for(let i=0;i<pdfExamList.length;i++)sections.push({subject,name:pdfExamList[i].label+' · Attainment Analysis',body:pdfGradeAttainment(results[i])});
+ if(!classes.length||![...lookup.values()].some(validAverage))sections.push({subject,name:'Class Average by Assessment',body:'<div class="pdf-empty">'+pdfNoScores+'</div>'});
  else {
   const chunks=pdfChunks(classes,8);
-  chunks.forEach((part,i)=>sections.push({name:'Class Average by Assessment'+(chunks.length>1?' ('+(i+1)+'/'+chunks.length+')':''),body:pdfComparison(part,lookup)}));
+  chunks.forEach((part,i)=>sections.push({subject,name:'Class Average by Assessment'+(chunks.length>1?' ('+(i+1)+'/'+chunks.length+')':''),body:pdfComparison(part,lookup)}));
   const progress=pdfChunks(classes,6);
-  progress.forEach((part,i)=>sections.push({name:'Assessment Progress'+(progress.length>1?' ('+(i+1)+'/'+progress.length+')':''),body:pdfProgress(part,lookup)}));
+  progress.forEach((part,i)=>sections.push({subject,name:'Assessment Progress'+(progress.length>1?' ('+(i+1)+'/'+progress.length+')':''),body:pdfProgress(part,lookup)}));
  }
- const title='UPS '+subject+' · '+term+' Attainment Analysis',safe=pdfReportEsc;
- const date=new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'Asia/Dubai'}).format(new Date());
- return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+safe(title)+'</title><style>'+subjectPdfCss+'</style></head><body><div class="pdf-toolbar"><button id="printSubjectAgain">Print / Save as PDF</button><button id="closeSubjectReport">Close</button></div><main>'+sections.map((page,i)=>'<section class="sheet"><header class="pdf-header"><div class="pdf-school">UNIVERSAL PHILIPPINE SCHOOL, AL AIN</div><h1>'+safe(subject)+'</h1><p>'+safe(term)+' · '+safe(page.name)+' · Grade overall</p></header>'+page.body+'<footer class="pdf-footer"><span>School use only · Generated '+safe(date)+'</span><span>Page '+(i+1)+' of '+sections.length+'</span></footer></section>').join('')+'</main></body></html>';
+ return sections;
 }
-let subjectExportBusy=false,subjectExportReady=false;
-function updateSubjectExportButton(){$('exportSubjectPdf').disabled=subjectExportBusy||loading||!subjectExportReady||!$('subject').value;}
-async function exportSubjectPdf(){
- if(subjectExportBusy||loading||!subjectExportReady||!$('subject').value)return;
+function buildAttainmentPdf(reportName,term,subjectSections,combined=false){
+ const safe=pdfReportEsc,date=new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'Asia/Dubai'}).format(new Date());
+ let sections=subjectSections;
+ if(combined){
+  const index=[];let current=null;
+  subjectSections.forEach((p,i)=>{if(!current||current.subjectKey!==(p.subjectKey||p.subject)){current={subjectKey:p.subjectKey||p.subject,subject:p.subject,start:i+1,end:i+1};index.push(current);}else current.end=i+1;});
+  // Twenty entries per contents page, sized for A4 landscape.
+  const chunks=pdfChunks(index,20),contents=chunks.map((part,i)=>({subject:reportName,name:'Contents'+(chunks.length>1?' ('+(i+1)+'/'+chunks.length+')':''),body:'<h2>Subject Reports · '+index.length+' subjects</h2><table><thead><tr><th>Subject</th><th>Pages</th></tr></thead><tbody>'+part.map(item=>'<tr><td>'+safe(item.subject)+'</td><td>'+(item.start+chunks.length)+(item.end===item.start?'':'–'+(item.end+chunks.length))+'</td></tr>').join('')+'</tbody></table><p class="pdf-note">Each subject begins on a new page. Reports without saved scores contain a clearly marked no-data page.</p>'}));
+  sections=[...contents,...subjectSections];
+ }
+ const title='UPS '+reportName+' · '+term+' Attainment Analysis';
+ return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+safe(title)+'</title><style>'+subjectPdfCss+'</style></head><body><div class="pdf-toolbar"><button id="printSubjectAgain">Print / Save as PDF</button><button id="closeSubjectReport">Close</button></div><main>'+sections.map((page,i)=>'<section class="sheet"><header class="pdf-header"><div class="pdf-school">UNIVERSAL PHILIPPINE SCHOOL, AL AIN</div><h1>'+safe(page.subject)+'</h1><p>'+safe(term)+' · '+safe(page.name)+' · Grade overall</p></header>'+page.body+'<footer class="pdf-footer"><span>School use only · Generated '+safe(date)+'</span><span>Page '+(i+1)+' of '+sections.length+'</span></footer></section>').join('')+'</main></body></html>';
+}
+function buildSubjectPdf(subject,term,results){return buildAttainmentPdf(subject,term,buildSubjectPdfSections(subject,results));}
+let subjectExportBusy=false,subjectExportReady=false,allSubjectsExportReady=false;
+function updateSubjectExportButton(){
+ $('exportSubjectPdf').disabled=subjectExportBusy||loading||!subjectExportReady||!$('subject').value;
+ $('exportAllSubjectsPdf').disabled=subjectExportBusy||loading||!allSubjectsExportReady;
+}
+async function exportSubjectPdf(all=false){
+ if(subjectExportBusy||loading||!(all?allSubjectsExportReady:subjectExportReady&&$('subject').value))return;
  const subject=$('subject').value,label=$('subject').selectedOptions[0]?.textContent||subject,term=$('term').value,termLabel=$('term').selectedOptions[0]?.textContent||term,ticket=request;
- const popup=window.open('','_blank');const status=$('pdfExportStatus');
+ const subjects=all?[...$('subject').options].filter(o=>o.value).map(o=>({code:o.value,label:o.textContent||o.value})):[{code:subject,label}];
+ if(!subjects.length)return;
+ const reportName=all?(departmentMode?'All Assigned Subjects':'All Subjects'):label;
+ const popup=window.open('','_blank');const status=$('pdfExportStatus'),button=$(all?'exportAllSubjectsPdf':'exportSubjectPdf');
  if(!popup){status.textContent='Allow pop-ups to open the PDF report, then try again.';return;}
- try{popup.opener=null;popup.document.title='Preparing subject report';popup.document.body.textContent='Preparing subject attainment report…';}catch(e){popup.close();status.textContent='Could not open the PDF report.';return;}
- subjectExportBusy=true;updateSubjectExportButton();$('exportSubjectPdf').textContent='Preparing PDF…';status.textContent='Preparing '+label+' report…';
+ try{popup.opener=null;popup.document.title='Preparing subject report';popup.document.body.textContent='Preparing attainment report…';}catch(e){popup.close();status.textContent='Could not open the PDF report.';return;}
+ subjectExportBusy=true;updateSubjectExportButton();button.textContent='Preparing PDF…';status.textContent='Preparing '+reportName+' report…';
  try{
-  const results=[];
-  for(const assessment of pdfExamList){
-   if(popup.closed||ticket!==request)throw new Error('Export cancelled. Select the subject and try again.');
-   const {data,error}=await db.rpc(departmentMode?'ups_department_attainment_analysis_v1':'ups_admin_attainment_analysis_v1',{p_term:term,p_exam:assessment.value,p_subject:subject});
-   if(error)throw error;
-   if(!data||!Array.isArray(data.rows)||!Array.isArray(data.grades)||!Array.isArray(data.subjects)||!data.subjects.some(s=>s.code===subject))throw new Error('Invalid or unauthorized subject response.');
-   results.push(data);
+  const sections=[];
+  for(let n=0;n<subjects.length;n++){
+   const item=subjects[n],results=[];
+   for(const assessment of pdfExamList){
+    if(popup.closed||ticket!==request)throw new Error('Export cancelled. Keep the selected term unchanged and try again.');
+    const progress='Preparing '+(n+1)+'/'+subjects.length+' · '+item.label+' · '+assessment.label+'…';
+    status.textContent=progress;popup.document.body.textContent=progress;
+    const {data,error}=await db.rpc(departmentMode?'ups_department_attainment_analysis_v1':'ups_admin_attainment_analysis_v1',{p_term:term,p_exam:assessment.value,p_subject:item.code});
+    if(error)throw error;
+    if(!data||!Array.isArray(data.rows)||!Array.isArray(data.grades)||!Array.isArray(data.subjects)||!data.subjects.some(s=>s.code===item.code))throw new Error('Invalid or unauthorized subject response: '+item.label);
+    results.push(data);
+   }
+   sections.push(...buildSubjectPdfSections(item.label,results,all).map(page=>({...page,subjectKey:item.code})));
   }
-  if(popup.closed||ticket!==request)throw new Error('Export cancelled. Select the subject and try again.');
-  popup.document.open();popup.document.write(buildSubjectPdf(label,termLabel,results));popup.document.close();
+  if(popup.closed||ticket!==request)throw new Error('Export cancelled. Keep the selected term unchanged and try again.');
+  popup.document.open();popup.document.write(buildAttainmentPdf(reportName,termLabel,sections,all));popup.document.close();
   popup.document.getElementById('printSubjectAgain').onclick=()=>popup.print();
   popup.document.getElementById('closeSubjectReport').onclick=()=>popup.close();
-  status.textContent='Report ready. In the print dialog, choose Save as PDF.';
+  status.textContent=all?'Combined report ready · '+subjects.length+' subjects. In the print dialog, choose Save as PDF.':'Report ready. In the print dialog, choose Save as PDF.';
   popup.focus();popup.setTimeout(()=>{if(!popup.closed)popup.print();},350);
- }catch(error){if(!popup.closed)popup.close();status.textContent='Could not prepare subject PDF. '+(error.message||error);}
- finally{subjectExportBusy=false;$('exportSubjectPdf').textContent='Export Subject PDF';updateSubjectExportButton();}
+ }catch(error){if(!popup.closed)popup.close();status.textContent='Could not prepare '+(all?'combined':'subject')+' PDF. No partial report was generated. '+(error.message||error);}
+ finally{subjectExportBusy=false;button.textContent=all?'Export All Subjects PDF':'Export Subject PDF';updateSubjectExportButton();}
 }
-$('exportSubjectPdf').onclick=exportSubjectPdf;
+$('exportSubjectPdf').onclick=()=>exportSubjectPdf(false);
+$('exportAllSubjectsPdf').onclick=()=>exportSubjectPdf(true);
 
 async function loadAnalysis(){
  const ticket=++request;
- loading=true;subjectExportReady=false;updateSubjectExportButton();$('pdfExportStatus').textContent='';rows=[];offeredGrades=[];trendClasses=[];classTrend=[];if($('students').open)$('students').close();render();
+ loading=true;subjectExportReady=false;allSubjectsExportReady=false;updateSubjectExportButton();$('pdfExportStatus').textContent='';rows=[];offeredGrades=[];trendClasses=[];classTrend=[];if($('students').open)$('students').close();render();
  $('status').textContent='Loading saved scores…';
  const selected=$('subject').value;
  $('gradeChartTitle').textContent='Attainment by Grade ('+($('exam').selectedOptions[0]?.textContent||'Assessment')+' – '+($('subject').selectedOptions[0]?.textContent||(departmentMode?'All assigned subjects':'All subjects'))+')';
@@ -486,7 +514,8 @@ async function loadAnalysis(){
   trendClasses=Array.isArray(data.trend_classes)?data.trend_classes:[];
   classTrend=Array.isArray(data.class_trend)?data.class_trend:[];
   offeredGrades=[...new Set((data.grades||[]).map(Number).filter(g=>Number.isInteger(g)&&g>=1&&g<=12))].sort((a,b)=>a-b);
-  subjectExportReady=Array.isArray(data.subjects)&&data.subjects.some(s=>s.code===selected);
+  allSubjectsExportReady=Array.isArray(data.subjects)&&data.subjects.length>0;
+  subjectExportReady=allSubjectsExportReady&&data.subjects.some(s=>s.code===selected);
   $('status').textContent=rows.length?rows.length+' scored students · Select a bar to see its students.':'No saved scores match these filters.';
  }catch(error){
   if(ticket!==request)return;
