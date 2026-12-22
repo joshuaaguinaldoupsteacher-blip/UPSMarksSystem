@@ -589,10 +589,11 @@ function csvField(value){
 }
 function allGradesCsv(records){
  const sorted=[...records.values()].sort((a,b)=>a.name.localeCompare(b.name)||a.subject.localeCompare(b.subject)||a.studentId.localeCompare(b.studentId));
- return ['eSIS Number,Name,Subject,Mark',...sorted.map(x=>[x.esisNumber,x.name,x.subject,x.mark].map(csvField).join(','))].join('\r\n')+'\r\n';
+ return ['eSIS Number,Name,Grade Level,Subject,Mark',...sorted.map(x=>[x.esisNumber,x.name,x.gradeLevel,x.subject,x.mark].map(csvField).join(','))].join('\r\n')+'\r\n';
 }
-function collectAllGrades(records,data,classLabel){
- const grade=Number((classLabel.match(/Grade\s+(\d+)/i)||[])[1]);
+function collectAllGrades(records,data,gradeLevel){
+ const grade=Number(gradeLevel);
+ if(!Number.isInteger(grade)||grade<1||grade>12)throw new Error('Invalid class grade level. Correct the class record before exporting.');
  if(!Array.isArray(data))throw new Error('Invalid consolidated grades response.');
  for(const row of data){
   if(row.subject_name==='Behaviour')continue;
@@ -606,10 +607,10 @@ function collectAllGrades(records,data,classLabel){
   if(mark!==null&&!Number.isFinite(mark))throw new Error('An invalid numeric grade was returned.');
   const key=JSON.stringify([studentId,subject]),existing=records.get(key);
   if(existing){
-   if(existing.name!==name||existing.mark!==mark||existing.esisNumber!==esisNumber)throw new Error('Conflicting grades exist for a student and subject. Resolve them before exporting.');
+   if(existing.name!==name||existing.mark!==mark||existing.esisNumber!==esisNumber||existing.gradeLevel!==grade)throw new Error('Conflicting grades exist for a student and subject. Resolve them before exporting.');
    continue;
   }
-  records.set(key,{studentId,esisNumber,name,subject,mark});
+  records.set(key,{studentId,esisNumber,name,gradeLevel:grade,subject,mark});
  }
 }
 let allGradesRequest=0,allGradesBusy=false;
@@ -627,7 +628,7 @@ async function exportAllGrades(){
   const roster=await db.rpc('ups_student_report_roster_v1');
   ensureCurrent();if(roster.error)throw new Error(roster.error.message);
   if(!Array.isArray(roster.data))throw new Error('Invalid class roster response.');
-  const classes=[...new Map(roster.data.filter(c=>c.id).map(c=>[c.id,{id:c.id,label:c.label||'Class'}])).values()];
+  const classes=[...new Map(roster.data.filter(c=>c.id).map(c=>[c.id,{id:c.id,label:c.label||'Class',gradeLevel:c.grade_level}])).values()];
   if(!classes.length){status.textContent='No active classes found. No CSV file was downloaded.';return;}
   const records=new Map();
   for(let i=0;i<classes.length;i++){
@@ -635,7 +636,7 @@ async function exportAllGrades(){
    status.textContent='Preparing '+termLabel+' CSV · class '+(i+1)+' of '+classes.length+'…';
    const {data,error}=await db.rpc('ups_admin_all_grades_csv_v1',{p_class_id:c.id,p_period_code:term});
    ensureCurrent();if(error)throw new Error(c.label+': '+error.message);
-   collectAllGrades(records,data,c.label);
+   collectAllGrades(records,data,c.gradeLevel);
   }
   ensureCurrent();
   const exported=[...records.values()],blankCount=exported.filter(x=>x.mark===null).length,studentCount=new Set(exported.map(x=>x.studentId)).size;
