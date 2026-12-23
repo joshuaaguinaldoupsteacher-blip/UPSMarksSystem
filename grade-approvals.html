@@ -177,6 +177,7 @@ function updateReviewCounts(){
   $(id).textContent=reviewItems===null?'—':String(reviewItems.filter(x=>x.submission_status===status).length);
  }
 }
+let monitorReadOnly=true;
 function renderReviewRows(){
  if(reviewItems===null)return;
  const term=$('reviewTerm').value, statusFilter=$('reviewFilter').value, search=$('reviewSearch').value.trim().toLowerCase();
@@ -189,8 +190,8 @@ function renderReviewRows(){
    for(let n=0;n<values.length;n++){const td=document.createElement('td');if(n===3){const badge=document.createElement('span');badge.className='review-status '+status;badge.textContent=values[n];td.append(badge);}else td.textContent=values[n];if(isSandbox&&n===0){td.style.fontWeight='700';td.title='Test class — not an official class';}tr.append(td);}
    const td=document.createElement('td'),actions=document.createElement('div');actions.className='actions';
    addAction(actions,'Check Marks',()=>checkMarks(item),true);
-   if(['submitted','approved'].includes(item.submission_status))addAction(actions,'Reopen',()=>transition(item,'reopen'),true);
-   if(item.submission_status==='submitted')addAction(actions,'Approve',()=>transition(item,'approve'));
+   if(!monitorReadOnly&&['submitted','approved'].includes(item.submission_status))addAction(actions,'Reopen',()=>transition(item,'reopen'),true);
+   if(!monitorReadOnly&&item.submission_status==='submitted')addAction(actions,'Approve',()=>transition(item,'approve'));
    td.append(actions);tr.append(td);$('rows').append(tr);
   }
 
@@ -201,6 +202,7 @@ async function load(){
  const request=++reviewRequest;
  reviewItems=null;updateReviewCounts();$('rows').replaceChildren();$('reviewResultCount').textContent='';msg('Loading submissions…');
  try{
+  const monitor=await db.rpc('ups_my_monitor_access_v1');if(monitor.error)throw Error(monitor.error.message);monitorReadOnly=monitor.data===true;
   const {data,error}=await db.rpc('ups_admin_submissions_v1');
   if(request!==reviewRequest)return;
   if(error)throw Error(error.message);
