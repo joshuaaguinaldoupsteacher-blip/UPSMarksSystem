@@ -36,11 +36,38 @@ body.management-embedded{max-width:none;margin:0;padding:clamp(10px,2vw,22px);ba
 .management-embedded .standalone-nav{display:none}
 }
 @media print{.report-controls,.report-actions{display:none!important}}
+
+/* Outstanding submission report */
+#pendingDialog{width:min(94vw,900px);max-height:88vh;max-height:88dvh;overflow:hidden}
+.pending-inner{display:flex;flex-direction:column;max-height:88vh;max-height:88dvh;padding:20px}
+.pending-header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.pending-header h2{margin:0 0 4px}
+.pending-header button{flex-shrink:0}
+.pending-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 8px}
+.pending-controls label{margin:0;font-size:13px}
+.pending-controls select{border:1px solid #d9c9e5;border-radius:8px;padding:9px 12px;background:white;color:#41275d;font:inherit}
+#pendingStatus{margin:3px 0 12px;font-size:13px}
+#pendingList{overflow:auto;min-height:0;overscroll-behavior:contain;display:grid;gap:12px;padding:1px 3px 2px 1px}
+.pending-class{border:1px solid #e6d9ef;border-radius:10px;overflow:hidden}
+.pending-class h3{font-size:15px;margin:0;padding:10px 13px;background:#f0e7f8;color:#4d256e;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pending-class h3 small{font-size:12px;font-weight:600;white-space:nowrap}
+.pending-class table{table-layout:fixed}
+.pending-class th,.pending-class td{padding:9px 12px;overflow-wrap:anywhere;vertical-align:top}
+.pending-class th{background:#fbf8fd}
+.pending-class th:nth-child(1){width:40%}
+.pending-class th:nth-child(2){width:37%}
+.pending-class th:nth-child(3){width:23%}
+.pending-class tbody tr:last-child td{border-bottom:none}
+.pending-badge{font-size:12px;font-weight:650;display:inline-block;background:#eee8f4;color:#624d77;border-radius:8px;padding:4px 7px}
+.pending-badge.incomplete{background:#fff0d5;color:#845300}
+.pending-badge.reopened{background:#fce8e9;color:#9c2940}
+.pending-unassigned{color:#9c2940;font-weight:650}
+@media(max-width:560px){.pending-inner{padding:12px}.pending-header h2{font-size:18px}.pending-class h3{font-size:14px;padding:9px}.pending-class th,.pending-class td{padding:7px 6px;font-size:12px}.pending-badge{font-size:11px;padding:3px 5px}.pending-header button{padding:8px 10px}}
 </style></head><body><script>if(window.self!==window.top)document.body.classList.add('management-embedded');</script><div class="wrap">
 <section id="login" class="panel"><h1>UPS Grade Approvals</h1><p class="sub">Authorized Admin and Super Admin</p><label for="email">School email</label><input id="email" type="email" autocomplete="username"><label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password"><p><button id="signIn">Sign in</button></p><p id="loginStatus" role="status"></p></section>
-<section id="workspace" class="hidden"><div class="bar"><div><h1>Grade Submission Review</h1><p class="sub">Review submitted records, approve final grades, or reopen with a documented reason.</p></div><div class="actions"><button class="secondary" id="refresh">Refresh records</button><button class="secondary" id="signOut">Sign out</button></div></div>
+<section id="workspace" class="hidden"><div class="bar"><div><h1>Grade Submission Review</h1><p class="sub">Review submitted records, approve final grades, or reopen with a documented reason.</p></div><div class="actions"><button type="button" id="showPending">Not Yet Submitted</button><button class="secondary" id="refresh">Refresh records</button><button class="secondary" id="signOut">Sign out</button></div></div>
 <div id="marksPanel" class="panel hidden"><div class="bar"><h2 id="marksTitle">Submitted Class Marks</h2><button id="closeMarks" type="button" class="secondary">Close Marks</button></div><p class="sub">Read-only marks stored in Supabase for this submission.</p><p id="marksStatus" role="status"></p><div class="scroll" id="marksGrid"></div></div><div class="panel"><p class="sub"><strong>Finalization:</strong> Approval securely stores calculated Term Grades in the same transaction for supported subjects. MAPE approval finalizes the three component Term Grades (Music, Arts, and PE) and their rounded Term Grade. The separate annual MAPE grade requires all nine component-term results. Review the marks before approving.</p><p class="sub">Approving a submission keeps the grade record locked. Reopening allows the assigned teacher to correct and resubmit it. Approval requires the complete assessment and score checks to pass.</p><p id="notice" role="status"></p><div class="scroll"><table><thead><tr><th>Class</th><th>Subject</th><th>Period</th><th>Status</th><th>Submitted</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div></div><p class="standalone-nav"><a href="index.html">Class Records</a> · <a href="teacher-accounts.html">Teacher Accounts</a></p></section>
-</div><dialog id="reviewDialog" class="review-dialog" aria-labelledby="dialogTitle"><div class="review-dialog-inner"><h2 id="dialogTitle">Confirm action</h2><p id="dialogMessage"></p><p id="dialogSandbox" class="dialog-warning hidden">TEST CLASS — Sandbox record</p><label id="dialogReasonLabel" class="hidden" for="dialogReason">Reason for reopening (10–500 characters)</label><textarea id="dialogReason" class="hidden" maxlength="500" placeholder="Explain why this submission needs correction"></textarea><p id="dialogError" class="dialog-error" role="alert"></p><div class="dialog-buttons"><button type="button" class="secondary" id="dialogCancel">Cancel</button><button type="button" id="dialogConfirm">Confirm</button></div></div></dialog><script type="module">
+</div><dialog id="pendingDialog" class="review-dialog" aria-labelledby="pendingTitle"><div class="pending-inner"><div class="pending-header"><div><h2 id="pendingTitle">Class Records Not Yet Submitted</h2><div class="sub">Active class records awaiting submission or resubmission.</div></div><button type="button" class="secondary" id="closePending">Close</button></div><div class="pending-controls"><label for="pendingTerm">Term</label><select id="pendingTerm"><option value="TERM_1">Term 1</option><option value="TERM_2">Term 2</option><option value="TERM_3">Term 3</option></select><button type="button" class="secondary" id="refreshPending">Refresh list</button></div><div id="pendingStatus" class="sub" role="status" aria-live="polite"></div><div id="pendingList"></div></div></dialog><dialog id="reviewDialog" class="review-dialog" aria-labelledby="dialogTitle"><div class="review-dialog-inner"><h2 id="dialogTitle">Confirm action</h2><p id="dialogMessage"></p><p id="dialogSandbox" class="dialog-warning hidden">TEST CLASS — Sandbox record</p><label id="dialogReasonLabel" class="hidden" for="dialogReason">Reason for reopening (10–500 characters)</label><textarea id="dialogReason" class="hidden" maxlength="500" placeholder="Explain why this submission needs correction"></textarea><p id="dialogError" class="dialog-error" role="alert"></p><div class="dialog-buttons"><button type="button" class="secondary" id="dialogCancel">Cancel</button><button type="button" id="dialogConfirm">Confirm</button></div></div></dialog><script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const db=createClient('https://gbrxtfrpthcgbfluriod.supabase.co','sb_publishable_vI2aQgqrBcWqwGcpkATnlA_fUZT4GaK',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const $=s=>document.getElementById(s);const msg=(s,bad=false)=>{$('notice').textContent=s;$('notice').className=bad?'error':'sub'};
@@ -80,6 +107,55 @@ async function load(){
   msg((data||[]).length+' submission records found.');
  }catch(e){msg(e.message||String(e),true)}
 }
+
+let pendingRequest=0;
+function renderPendingRecords(rows){
+ const host=$('pendingList');host.replaceChildren();
+ const groups=new Map();
+ for(const row of rows){
+  if(!groups.has(row.class_id))groups.set(row.class_id,{grade:row.grade_level,name:row.class_name,rows:[]});
+  groups.get(row.class_id).rows.push(row);
+ }
+ const sorted=[...groups.values()].sort((a,b)=>Number(a.grade)-Number(b.grade)||String(a.name).localeCompare(String(b.name)));
+ for(const group of sorted){
+  const section=document.createElement('section');section.className='pending-class';
+  const heading=document.createElement('h3'),title=document.createElement('span'),count=document.createElement('small');
+  title.textContent='Grade '+group.grade+' · '+group.name;count.textContent=group.rows.length+' record'+(group.rows.length===1?'':'s');heading.append(title,count);section.append(heading);
+  const table=document.createElement('table'),head=document.createElement('thead'),hr=document.createElement('tr');
+  for(const label of ['Subject','Assigned teacher','Status']){const th=document.createElement('th');th.scope='col';th.textContent=label;hr.append(th);}
+  head.append(hr);table.append(head);const body=document.createElement('tbody');
+  group.rows.sort((a,b)=>String(a.subject_name).localeCompare(String(b.subject_name))||String(a.group_name||'').localeCompare(String(b.group_name||'')));
+  for(const row of group.rows){
+   const tr=document.createElement('tr'),subject=document.createElement('td'),teacher=document.createElement('td'),status=document.createElement('td'),badge=document.createElement('span');
+   subject.textContent=row.subject_name+(row.group_name?' — '+row.group_name:'');
+   const names=Array.isArray(row.teacher_names)?row.teacher_names.filter(Boolean):[];
+   teacher.textContent=names.length?names.join(', '):'No teacher assigned';if(!names.length)teacher.className='pending-unassigned';
+   badge.className='pending-badge '+(row.record_status==='Incomplete'?'incomplete':row.record_status==='Reopened'?'reopened':'not-started');badge.textContent=row.record_status;status.append(badge);
+   tr.append(subject,teacher,status);body.append(tr);
+  }
+  table.append(body);section.append(table);host.append(section);
+ }
+ return sorted.length;
+}
+async function loadPending(){
+ const request=++pendingRequest,dialog=$('pendingDialog'),status=$('pendingStatus'),term=$('pendingTerm');
+ $('pendingList').replaceChildren();status.className='sub';status.textContent='Loading outstanding class records…';$('refreshPending').disabled=true;
+ try{
+  const {data,error}=await db.rpc('ups_admin_unsubmitted_class_records_v1',{p_term:term.value});
+  if(request!==pendingRequest||!dialog.open)return;
+  if(error)throw Error(error.message);
+  if(!Array.isArray(data))throw Error('Unexpected report response.');
+  const classes=renderPendingRecords(data),label=term.selectedOptions[0].textContent;
+  status.textContent=data.length?label+' · '+data.length+' outstanding class record'+(data.length===1?'':'s')+' across '+classes+' class'+(classes===1?'':'es')+'.':label+' · No class records awaiting submission.';
+ }catch(e){if(request===pendingRequest&&dialog.open){status.className='error';status.textContent='Could not load outstanding records: '+(e.message||String(e));}}
+ finally{if(request===pendingRequest)$('refreshPending').disabled=false;}
+}
+$('showPending').onclick=()=>{const dialog=$('pendingDialog');if(!dialog.open){dialog.showModal();void loadPending();}};
+$('closePending').onclick=()=>{$('pendingDialog').close();};
+$('pendingDialog').addEventListener('close',()=>{pendingRequest++;$('pendingList').replaceChildren();$('pendingStatus').textContent='';});
+$('pendingTerm').onchange=loadPending;
+$('refreshPending').onclick=loadPending;
+
 function gradeForReview(student,assessments,scheme,intervals){
  const groups=scheme==='UPS_ARABIC'?{LISTEN_SPEAK:10,WRITING:40,READING:10,EX:40}:scheme==='UPS_ISLAMIC'?{RECITATION:10,MEMORIZATION:15,VALUES:5,WQA:30,EX:40}:{WW:20,PT:scheme==='UPS_GENERAL'?50:60,EX:scheme==='UPS_GENERAL'?30:20};
  const calc=part=>{
@@ -150,5 +226,5 @@ $('signIn').onclick=async()=>{
 };
 for(const id of ['email','pass'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('signIn').click()});
 $('refresh').onclick=load;
-$('signOut').onclick=async()=>{await db.auth.signOut();$('workspace').classList.add('hidden');$('login').classList.remove('hidden');$('loginStatus').textContent='Signed out.'};
+$('signOut').onclick=async()=>{if($('pendingDialog').open)$('pendingDialog').close();await db.auth.signOut();$('workspace').classList.add('hidden');$('login').classList.remove('hidden');$('loginStatus').textContent='Signed out.'};
 (async()=>{const {data}=await db.auth.getSession();if(!data?.session){$('login').classList.remove('hidden');$('workspace').classList.add('hidden');$('loginStatus').textContent='Please sign in to review submissions.';return;}const check=await db.rpc('ups_admin_submissions_v1');if(check.error){$('loginStatus').textContent='Administrator access required.';return;}$('login').classList.add('hidden');$('workspace').classList.remove('hidden');await load();})();</script></body></html>
