@@ -73,10 +73,67 @@ body.management-embedded{max-width:none;margin:0;padding:clamp(10px,2vw,22px);ba
 .pending-badge.reopened{background:#fce8e9;color:#9c2940}
 .pending-unassigned{color:#9c2940;font-weight:650}
 @media(max-width:560px){.pending-inner{padding:12px}.pending-header h2{font-size:18px}.pending-class>summary{font-size:14px;padding:10px 9px;gap:7px}.pending-class>summary small{font-size:11px;padding:3px 6px}.pending-class th,.pending-class td{padding:7px 6px;font-size:12px}.pending-badge{font-size:11px;padding:3px 5px}.pending-header button{padding:8px 10px}}
+
+/* Home dashboard styling */
+:root{color:#241638;background:#f2eafb}
+body{background:#f2eafb}
+.wrap{max-width:1440px;margin:24px auto;padding:0 20px}
+#workspace{min-width:0}
+.approval-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 18px}
+.approval-heading-title{display:flex;align-items:center;gap:12px;min-width:0}
+.approval-heading-title h1,.management-embedded .approval-heading-title h1{margin:0;color:#321555;font-size:clamp(22px,3vw,30px);letter-spacing:-.025em;line-height:1.16}
+.approval-heading-title p{margin:5px 0 0}
+.approval-heading-icon{background:linear-gradient(135deg,#642f95,#8a4db4);color:white;width:44px;height:44px;flex:0 0 44px;border-radius:11px;display:grid;place-items:center}
+.approval-heading-icon svg{width:25px;height:25px}
+.approval-actions{gap:8px;align-items:center}
+.approval-actions button{display:inline-flex;align-items:center;gap:7px;min-height:40px}
+.approval-actions svg{width:18px;height:18px;flex:0 0 18px}
+#showPending{background:linear-gradient(100deg,#65338f,#8547af);box-shadow:0 3px 8px #59308322}
+.management-embedded #signOut{display:none}
+.review-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.review-kpi{display:flex;gap:14px;align-items:center;padding:15px;background:#fff;border:1px solid #e8e1f0;border-radius:15px;box-shadow:0 3px 8px #3920500b;min-width:0}
+.review-kpi-icon{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border-radius:12px;background:#f3eafa;color:#69369a}
+.review-kpi-icon svg{width:25px;height:25px}
+.review-kpi.waiting .review-kpi-icon{background:#fff1d5;color:#895500}
+.review-kpi.approved .review-kpi-icon{background:#e3f5e9;color:#247443}
+.review-kpi.reopened .review-kpi-icon{background:#f4eafb;color:#7641a0}
+.review-kpi-label{display:block;font-size:13px;color:#57466a;font-weight:600}
+.review-kpi strong{display:block;font-size:clamp(23px,3vw,32px);line-height:1.1;font-variant-numeric:tabular-nums;color:#321555;margin-top:5px}
+#workspace .panel{background:white;border:1px solid #e5daef;border-radius:15px;box-shadow:0 3px 8px #3920500b;padding:18px}
+.review-records-heading{margin-bottom:12px}
+.review-records-heading h2,#marksTitle{color:#43206a;margin:0;font-size:19px}
+.review-filters{display:grid;grid-template-columns:minmax(110px,1fr) minmax(140px,1fr) minmax(200px,1.6fr);gap:10px;align-items:end;margin-bottom:12px}
+.review-filters label{font-size:13px;font-weight:650;display:grid;gap:5px;margin:0;color:#4b3762}
+.review-filters input,.review-filters select{width:100%;height:40px;margin:0;padding:8px 10px;color:#32223f;background:white;border:1px solid #d9c9e5;border-radius:8px;font:inherit;min-width:0}
+.review-help{background:#faf7ff;border:1px solid #eadff3;border-radius:9px;padding:9px 12px;margin:0 0 11px}
+.review-help summary{cursor:pointer;color:#62338d;font-size:13px;font-weight:650}
+.review-help p{margin:8px 0}
+#notice{margin:10px 0;font-size:13px}
+#notice:empty{display:none}
+.review-table-scroll,#marksGrid{border:1px solid #e5d7ee;border-radius:11px;overflow-x:auto}
+.review-table{min-width:780px;font-size:13px}
+.review-table thead th,#marksGrid thead th{background:#ede4f7;color:#45226a;font-size:12px;text-transform:none;padding:12px 11px;font-weight:750}
+.review-table td{padding:10px 11px;vertical-align:middle}
+.review-table td:first-child{font-weight:650;color:#3d2855}
+.review-table td:nth-child(3){white-space:nowrap}
+.review-table tr.review-approved td{background:#f2fbf5!important}
+.review-table tr.review-submitted td{background:#fbf8fe!important}
+.review-table tr.review-reopened td{background:#faf8fb!important}
+.review-table .actions{gap:6px;min-width:150px}
+.review-table .actions button{font-size:12px;padding:8px 10px;white-space:nowrap;border-radius:7px}
+.review-table .review-empty{text-align:center;padding:26px;color:#756682;font-weight:400}
+.review-status{text-transform:none}
+button:hover:not(:disabled){filter:brightness(.96)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #9061ba;outline-offset:2px}
+body.management-embedded{background:#f2eafb;padding:clamp(10px,2vw,18px)}
+.management-embedded .wrap{padding:0;margin:0;max-width:none}
+.management-embedded .pending-inner{max-height:var(--management-dialog-height,88vh)}
+@media(max-width:720px){.wrap{margin:15px auto;padding:0 12px}.approval-heading{gap:10px;margin-bottom:12px}.approval-actions{width:100%}.review-kpis{gap:7px}.review-kpi{padding:10px 8px;gap:7px;align-items:flex-start;flex-direction:column}.review-kpi-icon{width:35px;height:35px;flex:0 0 35px}.review-kpi-icon svg{width:20px;height:20px}.review-kpi-label{font-size:11px}.review-kpi strong{font-size:23px}.review-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.review-search-label{grid-column:1/-1}#workspace .panel{padding:12px}}
+@media(max-width:360px){.review-kpi-label{overflow-wrap:anywhere}.approval-heading-title{gap:7px}.approval-heading-icon{width:36px;height:36px;flex-basis:36px}}
 </style></head><body><script>if(window.self!==window.top)document.body.classList.add('management-embedded');</script><div class="wrap">
 <section id="login" class="panel"><h1>UPS Grade Approvals</h1><p class="sub">Authorized Admin and Super Admin</p><label for="email">School email</label><input id="email" type="email" autocomplete="username"><label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password"><p><button id="signIn">Sign in</button></p><p id="loginStatus" role="status"></p></section>
-<section id="workspace" class="hidden"><div class="bar"><div><h1>Grade Submission Review</h1><p class="sub">Review submitted records, approve final grades, or reopen with a documented reason.</p></div><div class="actions"><button type="button" id="showPending">Not Yet Submitted</button><button class="secondary" id="refresh">Refresh records</button><button class="secondary" id="signOut">Sign out</button></div></div>
-<div id="marksPanel" class="panel hidden"><div class="bar"><h2 id="marksTitle">Submitted Class Marks</h2><button id="closeMarks" type="button" class="secondary">Close Marks</button></div><p class="sub">Read-only marks stored in Supabase for this submission.</p><p id="marksStatus" role="status"></p><div class="scroll" id="marksGrid"></div></div><div class="panel"><p class="sub"><strong>Finalization:</strong> Approval securely stores calculated Term Grades in the same transaction for supported subjects. MAPE approval finalizes the three component Term Grades (Music, Arts, and PE) and their rounded Term Grade. The separate annual MAPE grade requires all nine component-term results. Review the marks before approving.</p><p class="sub">Approving a submission keeps the grade record locked. Reopening allows the assigned teacher to correct and resubmit it. Approval requires the complete assessment and score checks to pass.</p><p id="notice" role="status"></p><div class="scroll"><table><thead><tr><th>Class</th><th>Subject</th><th>Period</th><th>Status</th><th>Submitted</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div></div><p class="standalone-nav"><a href="index.html">Class Records</a> · <a href="teacher-accounts.html">Teacher Accounts</a></p></section>
+<section id="workspace" class="hidden"><header class="approval-heading"><div class="approval-heading-title"><span class="approval-heading-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v4H8zM5 5H3v16h18V5h-2M8 13l2 2 5-5"/></svg></span><div><h1>Grade Submission Review</h1><p class="sub">Review, approve and reopen submitted class records.</p></div></div><div class="actions approval-actions"><button type="button" id="showPending"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12M3 6h.01M3 12h.01M3 18h.01"/></svg>Not Yet Submitted</button><button type="button" class="secondary" id="refresh"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg>Refresh records</button><button type="button" class="secondary" id="signOut">Sign out</button></div></header><div class="review-kpis" aria-label="Submission status summary for all terms"><div class="review-kpi waiting"><span class="review-kpi-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18"/></svg></span><div><span class="review-kpi-label">Awaiting approval</span><strong id="kpiSubmitted">—</strong></div></div><div class="review-kpi approved"><span class="review-kpi-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12l3 3 6-6M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18"/></svg></span><div><span class="review-kpi-label">Approved</span><strong id="kpiApproved">—</strong></div></div><div class="review-kpi reopened"><span class="review-kpi-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h12a5 5 0 0 1 0 10h-4M9 3 4 8l5 5"/></svg></span><div><span class="review-kpi-label">Reopened</span><strong id="kpiReopened">—</strong></div></div></div>
+<div id="marksPanel" class="panel hidden"><div class="bar"><h2 id="marksTitle">Submitted Class Marks</h2><button id="closeMarks" type="button" class="secondary">Close Marks</button></div><p class="sub">Read-only marks stored in Supabase for this submission.</p><p id="marksStatus" role="status"></p><div class="scroll" id="marksGrid"></div></div><div class="panel review-records"><div class="bar review-records-heading"><h2>Submission Records</h2><span class="sub" id="reviewResultCount" aria-live="polite"></span></div><div class="review-filters"><label for="reviewTerm">Term<select id="reviewTerm"><option value="">All terms</option><option value="TERM_1">Term 1</option><option value="TERM_2">Term 2</option><option value="TERM_3">Term 3</option></select></label><label for="reviewFilter">Status<select id="reviewFilter"><option value="">All statuses</option><option value="submitted">Awaiting approval</option><option value="approved">Approved</option><option value="reopened">Reopened</option></select></label><label for="reviewSearch" class="review-search-label">Search class or subject<input id="reviewSearch" type="search" placeholder="Search records…" autocomplete="off"></label></div><details class="review-help"><summary>Approval and finalization guidance</summary><p class="sub"><strong>Finalization:</strong> Approval securely stores calculated Term Grades in the same transaction for supported subjects. MAPE approval finalizes the three component Term Grades (Music, Arts, and PE) and their rounded Term Grade. The separate annual MAPE grade requires all nine component-term results. Review the marks before approving.</p><p class="sub">Approving a submission keeps the grade record locked. Reopening allows the assigned teacher to correct and resubmit it. Approval requires the complete assessment and score checks to pass.</p></details><p id="notice" role="status"></p><div class="scroll review-table-scroll"><table class="review-table"><thead><tr><th>Class</th><th>Subject</th><th>Period</th><th>Status</th><th>Submitted</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div></div><p class="standalone-nav"><a href="index.html">Class Records</a> · <a href="teacher-accounts.html">Teacher Accounts</a></p></section>
 </div><dialog id="pendingDialog" class="review-dialog" aria-labelledby="pendingTitle"><div class="pending-inner"><div class="pending-header"><div><h2 id="pendingTitle">Class Records Not Yet Submitted</h2><div class="sub">Select a class to see its subjects awaiting submission or resubmission.</div></div><button type="button" class="secondary" id="closePending">Close</button></div><div class="pending-controls"><label for="pendingTerm">Term</label><select id="pendingTerm"><option value="TERM_1">Term 1</option><option value="TERM_2">Term 2</option><option value="TERM_3">Term 3</option></select><button type="button" class="secondary" id="refreshPending">Refresh list</button></div><div id="pendingStatus" class="sub" role="status" aria-live="polite"></div><div id="pendingList"></div></div></dialog><dialog id="reviewDialog" class="review-dialog" aria-labelledby="dialogTitle"><div class="review-dialog-inner"><h2 id="dialogTitle">Confirm action</h2><p id="dialogMessage"></p><p id="dialogSandbox" class="dialog-warning hidden">TEST CLASS — Sandbox record</p><label id="dialogReasonLabel" class="hidden" for="dialogReason">Reason for reopening (10–500 characters)</label><textarea id="dialogReason" class="hidden" maxlength="500" placeholder="Explain why this submission needs correction"></textarea><p id="dialogError" class="dialog-error" role="alert"></p><div class="dialog-buttons"><button type="button" class="secondary" id="dialogCancel">Cancel</button><button type="button" id="dialogConfirm">Confirm</button></div></div></dialog><script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const db=createClient('https://gbrxtfrpthcgbfluriod.supabase.co','sb_publishable_vI2aQgqrBcWqwGcpkATnlA_fUZT4GaK',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
@@ -99,12 +156,20 @@ function reviewConfirm({title,description,sandbox=false,reasonRequired=false,con
   dlg.showModal();if(reasonRequired)reason.focus();else $('dialogConfirm').focus();
  });
 }
-async function load(){
- $('rows').replaceChildren();msg('Loading submissions…');
- try{
-  const {data,error}=await db.rpc('ups_admin_submissions_v1');if(error)throw Error(error.message);
-  for(const item of data||[]){
-   const tr=document.createElement('tr');const isSandbox=/\btest\b|sandbox|demo/i.test(item.class_name);const values=[(isSandbox?'[TEST CLASS] ':'')+`Grade ${item.grade_level} · ${item.class_name}`,item.subject_name,item.period_code,item.submission_status,item.submitted_at?new Date(item.submitted_at).toLocaleString():'—'];
+let reviewItems=null, reviewRequest=0;
+const statusLabels={submitted:'Awaiting approval',approved:'Approved',reopened:'Reopened'};
+function updateReviewCounts(){
+ for(const [id,status] of [['kpiSubmitted','submitted'],['kpiApproved','approved'],['kpiReopened','reopened']]){
+  $(id).textContent=reviewItems===null?'—':String(reviewItems.filter(x=>x.submission_status===status).length);
+ }
+}
+function renderReviewRows(){
+ if(reviewItems===null)return;
+ const term=$('reviewTerm').value, statusFilter=$('reviewFilter').value, search=$('reviewSearch').value.trim().toLowerCase();
+ const filtered=reviewItems.filter(x=>(!term||x.period_code===term)&&(!statusFilter||x.submission_status===statusFilter)&&(!search||('Grade '+x.grade_level+' '+x.class_name+' '+x.subject_name).toLowerCase().includes(search)));
+ $('rows').replaceChildren();
+  for(const item of filtered){
+   const tr=document.createElement('tr');const isSandbox=/\btest\b|sandbox|demo/i.test(item.class_name);const values=[(isSandbox?'[TEST CLASS] ':'')+`Grade ${item.grade_level} · ${item.class_name}`,item.subject_name,String(item.period_code||'').replace(/^TERM_/, 'Term '), statusLabels[String(item.submission_status)]||item.submission_status,item.submitted_at?new Date(item.submitted_at).toLocaleString():'—'];
    const status=String(item.submission_status||'').toLowerCase();
    tr.classList.add('review-'+(status==='approved'?'approved':status==='submitted'?'submitted':'reopened'));
    for(let n=0;n<values.length;n++){const td=document.createElement('td');if(n===3){const badge=document.createElement('span');badge.className='review-status '+status;badge.textContent=values[n];td.append(badge);}else td.textContent=values[n];if(isSandbox&&n===0){td.style.fontWeight='700';td.title='Test class — not an official class';}tr.append(td);}
@@ -114,9 +179,24 @@ async function load(){
    if(item.submission_status==='submitted')addAction(actions,'Approve',()=>transition(item,'approve'));
    td.append(actions);tr.append(td);$('rows').append(tr);
   }
-  msg((data||[]).length+' submission records found.');
- }catch(e){msg(e.message||String(e),true)}
+
+ if(!filtered.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.className='review-empty';td.textContent=reviewItems.length?'No submission records match these filters.':'No submission records found.';tr.append(td);$('rows').append(tr);}
+ $('reviewResultCount').textContent='Showing '+filtered.length+' of '+reviewItems.length+' records';
 }
+async function load(){
+ const request=++reviewRequest;
+ reviewItems=null;updateReviewCounts();$('rows').replaceChildren();$('reviewResultCount').textContent='';msg('Loading submissions…');
+ try{
+  const {data,error}=await db.rpc('ups_admin_submissions_v1');
+  if(request!==reviewRequest)return;
+  if(error)throw Error(error.message);
+  if(!Array.isArray(data))throw Error('Unexpected submission response.');
+  reviewItems=data;updateReviewCounts();renderReviewRows();msg('');
+ }catch(e){if(request===reviewRequest)msg(e.message||String(e),true);}
+}
+$('reviewTerm').addEventListener('change',renderReviewRows);
+$('reviewFilter').addEventListener('change',renderReviewRows);
+$('reviewSearch').addEventListener('input',renderReviewRows);
 
 let pendingRequest=0;
 function renderPendingRecords(rows){
@@ -236,5 +316,5 @@ $('signIn').onclick=async()=>{
 };
 for(const id of ['email','pass'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('signIn').click()});
 $('refresh').onclick=load;
-$('signOut').onclick=async()=>{if($('pendingDialog').open)$('pendingDialog').close();await db.auth.signOut();$('workspace').classList.add('hidden');$('login').classList.remove('hidden');$('loginStatus').textContent='Signed out.'};
+$('signOut').onclick=async()=>{reviewRequest++;reviewItems=null;updateReviewCounts();$('rows').replaceChildren();$('reviewResultCount').textContent='';if($('pendingDialog').open)$('pendingDialog').close();await db.auth.signOut();$('workspace').classList.add('hidden');$('login').classList.remove('hidden');$('loginStatus').textContent='Signed out.'};
 (async()=>{const {data}=await db.auth.getSession();if(!data?.session){$('login').classList.remove('hidden');$('workspace').classList.add('hidden');$('loginStatus').textContent='Please sign in to review submissions.';return;}const check=await db.rpc('ups_admin_submissions_v1');if(check.error){$('loginStatus').textContent='Administrator access required.';return;}$('login').classList.add('hidden');$('workspace').classList.remove('hidden');await load();})();</script></body></html>
