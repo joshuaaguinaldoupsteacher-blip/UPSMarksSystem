@@ -434,7 +434,11 @@ body.login-mode .login-card{max-width:none;width:100%;margin:0!important;min-hei
 .student-demographic-section{border:1px solid #e6daef;background:#f9f5fd;border-radius:13px;padding:13px;margin:12px 0}
 .student-demographic-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px;margin-bottom:10px}
 .student-demographic-heading h3{margin:0;color:#53257a;font-size:16px}
-.student-demographic-heading .hint{font-size:12px}
+.student-demographic-heading .hint{font-size:12px;flex:1 0 100%}
+.student-demographic-controls{display:flex;align-items:center;gap:7px;margin-left:auto}
+.student-demographic-controls label{margin:0;font-size:12px;color:#53257a;font-weight:650;white-space:nowrap}
+.student-demographic-controls select{width:auto;min-width:122px;padding:6px 9px;border-radius:8px;font-size:12px;background:#fff;color:#43216a;border:1px solid #d6c5e7}
+@media(max-width:420px){.student-demographic-controls{margin-left:0}.student-demographic-controls select{min-width:105px}}
 .student-demographic-charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .student-demo-card{border:1px solid #e6daef;border-radius:11px;background:#fff;padding:12px;min-width:0}
 .student-demo-card h4{margin:0 0 10px;color:#4b286f;font-size:14px;text-align:center}
@@ -650,7 +654,7 @@ body.class-record-workspace .cr-overview-grid .stat strong{font-size:21px}
 </section><nav id="adviserNavigation" class="panel hidden" aria-label="Adviser workspace"><button type="button" id="adviserClassRecord">Class Record</button> <button type="button" id="openValues">Report on Learner’s Observed Values</button><button type="button" id="openAdviserReport">Report Card Preview</button></nav>
 <dialog id="studentStatusDialog" aria-labelledby="studentStatusTitle">
  <h2 id="studentStatusTitle">Student Master List</h2>
- <section class="student-demographic-section" aria-labelledby="studentDemographicTitle"><div class="student-demographic-heading"><h3 id="studentDemographicTitle">Student Demographics</h3><span id="studentDemographicStatus" class="hint" role="status" aria-live="polite"></span></div><div id="studentDemographicCharts" class="student-demographic-charts"></div></section>
+ <section class="student-demographic-section" aria-labelledby="studentDemographicTitle"><div class="student-demographic-heading"><h3 id="studentDemographicTitle">Student Demographics</h3><div class="student-demographic-controls"><label for="studentDemographicGrade">Grade level</label><select id="studentDemographicGrade"><option value="">All Students</option><option value="1">Grade 1</option><option value="2">Grade 2</option><option value="3">Grade 3</option><option value="4">Grade 4</option><option value="5">Grade 5</option><option value="6">Grade 6</option><option value="7">Grade 7</option><option value="8">Grade 8</option><option value="9">Grade 9</option><option value="10">Grade 10</option><option value="11">Grade 11</option><option value="12">Grade 12</option></select></div><span id="studentDemographicStatus" class="hint" role="status" aria-live="polite"></span></div><div id="studentDemographicCharts" class="student-demographic-charts"></div></section>
  <p class="hint">Check Active to show a student in class records. Uncheck it to hide the student while keeping their records.</p>
  <div id="studentStatusGrades"></div>
  <p id="studentStatusNotice" role="status"></p>
@@ -2083,7 +2087,7 @@ function studentDemographicColor(field,label,index){
  if(field==='gender')return label==='Male'?'#427fc3':'#bd6da6';
  return studentDemographicPalette[index%studentDemographicPalette.length];
 }
-function renderStudentDemographics(data){
+function renderStudentDemographics(data,grade=null){
  const host=$('studentDemographicCharts'),status=$('studentDemographicStatus');
  host.replaceChildren();
  const total=Number(data?.total);
@@ -2093,8 +2097,9 @@ function renderStudentDemographics(data){
   const rows=data[field];
   if(!Array.isArray(rows)||rows.some(x=>typeof x.label!=='string'||!Number.isSafeInteger(Number(x.count))||Number(x.count)<=0)||rows.reduce((n,x)=>n+Number(x.count),0)!==total)throw Error('Demographic totals could not be reconciled.');
  }
- status.textContent=total.toLocaleString()+(total===1?' active student':' active students')+' · all grades';
- if(!total){status.textContent='No active students found.';return;}
+ const scope=grade===null?'All Students':'Grade '+grade;
+ status.textContent=total.toLocaleString()+(total===1?' active student':' active students')+' · '+scope;
+ if(!total){status.textContent='No active students found · '+scope;return;}
  for(const [field,label] of fields){
   const card=node('div',undefined,'student-demo-card'),heading=node('h4',label),circle=node('div',undefined,'student-demo-donut'),center=node('div'),list=node('ul',undefined,'student-demo-legend');
   circle.setAttribute('aria-hidden','true');center.append(node('strong',total.toLocaleString()),node('small','Students'));circle.append(center);
@@ -2112,17 +2117,19 @@ function renderStudentDemographics(data){
 }
 async function loadStudentDemographics(){
  const request=++studentDemographicRequest,sessionClient=client;
+ const selected=$('studentDemographicGrade').value,grade=selected===''?null:Number(selected);
  $('studentDemographicCharts').replaceChildren();$('studentDemographicStatus').textContent='Loading demographics…';
  try{
-  const {data,error}=await sessionClient.rpc('ups_admin_student_master_demographics_v1');
+  const {data,error}=await sessionClient.rpc('ups_admin_student_master_demographics_v2',{p_grade:grade});
   if(request!==studentDemographicRequest||!studentStatusDialog.open||client!==sessionClient)return;
   if(error)throw Error(error.message);
-  renderStudentDemographics(data);
+  renderStudentDemographics(data,grade);
  }catch(error){
   if(request!==studentDemographicRequest||!studentStatusDialog.open||client!==sessionClient)return;
   $('studentDemographicCharts').replaceChildren();$('studentDemographicStatus').textContent='Demographic summary unavailable. Reopen the list to retry.';
  }
 }
+$('studentDemographicGrade').addEventListener('change',()=>{if(studentStatusDialog.open&&client)void loadStudentDemographics();});
 studentStatusDialog.addEventListener('close',()=>{++studentDemographicRequest;$('studentDemographicCharts').replaceChildren();$('studentDemographicStatus').textContent='';});
 
 function renderStudentStatuses(records,expanded=[]){
@@ -2169,6 +2176,7 @@ function renderStudentStatuses(records,expanded=[]){
 }
 $('openStudentStatus').onclick=async()=>{
  renderStudentStatuses([]);
+ $('studentDemographicGrade').value='';
  studentStatusDialog.showModal();
  void loadStudentDemographics();
  studentStatusBusy=true;
