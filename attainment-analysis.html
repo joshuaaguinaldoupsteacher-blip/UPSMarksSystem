@@ -140,18 +140,19 @@ main,.management-embedded main{max-width:1600px;margin:auto}
 .progress-result.up{color:#16734e}.progress-result.down{color:#ba2842}
 @media(max-width:480px){.trend-switch{width:100%;display:grid;grid-template-columns:1fr 1fr}.trend-switch button{font-size:12px;padding:8px 5px}}
 </style><style id="ups-sticky-dialog-controls">
-/* Keep the dialog title and close control visible within the scrolling dialog. */
-dialog .ups-modal-header{position:sticky;top:0;z-index:20;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-width:0;background:#fff;padding:8px 0 10px;margin:0 0 8px;border-bottom:1px solid #e8dcef;flex:0 0 auto}
+/* Only the circular close control sticks to the dialog's scrolling viewport. */
+dialog .ups-modal-close-anchor{position:sticky;top:8px;z-index:100;display:flex;justify-content:flex-end;align-items:flex-start;height:0;min-height:0;flex:0 0 0;overflow:visible;pointer-events:none;margin:0;padding:0;background:transparent;border:0}
+dialog .ups-modal-close-anchor form{margin:0;padding:0;pointer-events:none}
+dialog .ups-modal-close-anchor .ups-modal-close{pointer-events:auto;display:grid;place-items:center;flex:none;margin:0;padding:0;width:36px;height:36px;min-height:36px;min-width:36px;max-width:36px;border:1px solid #d8c5e9;border-radius:50%;background:#f0e7f9;color:#53257a;font:400 26px/1 Arial,sans-serif;cursor:pointer;box-shadow:0 2px 6px #39214a20}
+dialog .ups-modal-close-anchor .ups-modal-close:hover:not(:disabled){background:#e1d0f0;color:#432060}
+dialog .ups-modal-close-anchor .ups-modal-close:focus-visible{outline:2px solid #8b57b8;outline-offset:2px}
+dialog .ups-modal-close-anchor .ups-modal-close:disabled{opacity:.55;cursor:not-allowed}
+dialog .ups-modal-header{position:static;display:flex;align-items:flex-start;gap:12px;min-width:0;min-height:38px;padding:3px 48px 6px 0;margin:0 0 8px;flex:0 0 auto}
 dialog .ups-modal-header>h2,dialog .ups-modal-header>div:first-child>h2{min-width:0;margin:0;overflow-wrap:anywhere}
-dialog .ups-modal-header .ups-modal-close{flex:0 0 auto;align-self:flex-start;margin:0 0 0 auto;padding:8px 12px;min-height:36px;width:auto;max-width:100%;border:1px solid #dfd0ed;border-radius:9px;background:#eee5f7;color:#53257a;font-size:13px;font-weight:700;line-height:1.3;white-space:nowrap;cursor:pointer;box-shadow:none}
-dialog .ups-modal-header .ups-modal-close:hover:not(:disabled){background:#e1d0f0;color:#432060}
-dialog .ups-modal-header .ups-modal-close:focus-visible{outline:2px solid #8b57b8;outline-offset:2px}
-dialog .ups-modal-header .ups-modal-close:disabled{opacity:.55;cursor:not-allowed}
-dialog .ups-modal-header form{margin:0;flex:none}
-dialog .tg-head.ups-modal-header{padding:18px 22px;background:#f5edff;margin:0;align-items:center}
+dialog .tg-head.ups-modal-header{padding:18px 60px 18px 22px;background:#f5edff;margin:0;align-items:center}
 dialog .tg-head.ups-modal-header .tg-icon{flex:none}
-dialog .tg-head.ups-modal-header .ups-modal-close{align-self:flex-start}
-@media(max-width:600px){dialog .ups-modal-header{gap:8px}dialog .ups-modal-header .ups-modal-close{padding:7px 10px;font-size:12px}dialog .tg-head.ups-modal-header{padding:12px;gap:8px}}
+dialog#teacherGuidelines>.ups-modal-close-anchor,dialog#upsDialog>.ups-modal-close-anchor,dialog.review-dialog>.ups-modal-close-anchor{margin-right:12px;top:10px}
+@media(max-width:600px){dialog .ups-modal-header{gap:8px;padding-right:46px}dialog .tg-head.ups-modal-header{padding:12px 56px 12px 12px;gap:8px}dialog .ups-modal-close-anchor .ups-modal-close{width:34px;height:34px;min-width:34px;min-height:34px;max-width:34px;font-size:25px}}
 </style></head>
 <body><script>if(window.self!==window.top)document.body.classList.add('management-embedded');</script><main>
 <h1 class="analysis-title"><svg class="heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M5 16V9m5 7V4m5 12v-6m5 6V2"/></svg><span id="analysisTitle">Term Attainment Analysis</span></h1>
@@ -191,8 +192,8 @@ dialog .tg-head.ups-modal-header .ups-modal-close{align-self:flex-start}
 <div id="trendCharts"></div>
 </section>
 </main>
-<dialog id="students" aria-labelledby="detailTitle">
-<div class="dialog-title ups-modal-header"><h2 id="detailTitle"></h2><form method="dialog"><button type="submit" class="action ups-modal-close">Close</button></form></div>
+<dialog id="students" aria-labelledby="detailTitle"><div class="ups-modal-close-anchor"><form method="dialog"><button type="submit" class="action ups-modal-close" aria-label="Close pop-up">&times;</button></form></div>
+<div class="dialog-title ups-modal-header"><h2 id="detailTitle"></h2></div>
 <p class="meta" id="detailCount"></p><div class="summaries" id="summaries"></div>
 <div class="scroll"><table><thead><tr><th scope="col">Student</th><th scope="col">Section</th><th scope="col">Score %</th><th scope="col">Subjects scored</th><th scope="col">Nationality</th><th scope="col">Arab / Non-Arab</th><th scope="col">Gender</th></tr></thead><tbody id="studentRows"></tbody></table></div>
 </dialog>
