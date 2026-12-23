@@ -47,8 +47,9 @@ body.management-embedded{max-width:none;margin:0;padding:clamp(10px,2vw,22px);ba
 .pending-controls label{margin:0;font-size:13px}
 .pending-controls select{border:1px solid #d9c9e5;border-radius:8px;padding:9px 12px;background:white;color:#41275d;font:inherit}
 #pendingStatus{margin:3px 0 12px;font-size:13px}
-#pendingList{overflow:auto;min-height:0;overscroll-behavior:contain;display:grid;gap:12px;padding:1px 3px 2px 1px}
-.pending-class{border:1px solid #e6d9ef;border-radius:10px;overflow:hidden}
+#pendingList{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;min-height:0;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px;padding:1px 3px 2px 1px}
+.pending-inner>.pending-header,.pending-inner>.pending-controls,.pending-inner>#pendingStatus{flex:0 0 auto}
+.pending-class{flex:0 0 auto;min-height:max-content;min-width:0;border:1px solid #e6d9ef;border-radius:10px;overflow:hidden}
 .pending-class h3{font-size:15px;margin:0;padding:10px 13px;background:#f0e7f8;color:#4d256e;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .pending-class h3 small{font-size:12px;font-weight:600;white-space:nowrap}
 .pending-class table{table-layout:fixed}
