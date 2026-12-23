@@ -429,6 +429,30 @@ body.login-mode .login-card{max-width:none;width:100%;margin:0!important;min-hei
 @media print{#subjectAssignmentDialog{display:none!important}}
 #studentStatusDialog{width:min(670px,calc(100% - 24px));max-height:92vh;border:1px solid #cbb8df;border-radius:14px;padding:18px}
 #studentStatusDialog::backdrop{background:#21142d99}
+/* Active student demographics in the master list. */
+#studentStatusDialog{width:min(1000px,calc(100% - 24px));max-width:calc(100% - 24px);max-height:92vh;overflow:auto}
+.student-demographic-section{border:1px solid #e6daef;background:#f9f5fd;border-radius:13px;padding:13px;margin:12px 0}
+.student-demographic-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px;margin-bottom:10px}
+.student-demographic-heading h3{margin:0;color:#53257a;font-size:16px}
+.student-demographic-heading .hint{font-size:12px}
+.student-demographic-charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.student-demo-card{border:1px solid #e6daef;border-radius:11px;background:#fff;padding:12px;min-width:0}
+.student-demo-card h4{margin:0 0 10px;color:#4b286f;font-size:14px;text-align:center}
+.student-demo-donut{position:relative;display:grid;place-items:center;width:112px;height:112px;border-radius:50%;background:#e8e0f1;margin:0 auto 9px;flex:none}
+.student-demo-donut::before{content:'';position:absolute;inset:20px;border-radius:50%;background:#fff}
+.student-demo-donut>div{z-index:1;text-align:center;line-height:1.2;color:#482569}
+.student-demo-donut strong{display:block;font-size:23px;font-variant-numeric:tabular-nums}
+.student-demo-donut small{display:block;font-size:10px;color:#766b80}
+.student-demo-legend{max-height:116px;overflow-y:auto;overscroll-behavior:contain;list-style:none;padding:0 4px 0 0;margin:0;scrollbar-color:#cbb8df #f7f2fb;scrollbar-width:thin}
+.student-demo-legend li{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:6px;padding:4px 0;font-size:11px;color:#3c2e4b;border-bottom:1px solid #f1eaf6}
+.student-demo-legend li:last-child{border:none}
+.student-demo-legend .demo-swatch{width:9px;height:9px;border-radius:50%}
+.student-demo-legend .demo-label{overflow-wrap:anywhere}
+.student-demo-legend .demo-value{font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}
+.student-demo-legend:focus-visible{outline:2px solid #9061ba;outline-offset:2px}
+@media(max-width:740px){.student-demographic-charts{grid-template-columns:1fr}.student-demo-card{display:grid;grid-template-columns:90px minmax(0,1fr);column-gap:10px;align-items:center}.student-demo-card h4{grid-column:1/-1;text-align:left;margin-bottom:7px}.student-demo-donut{width:86px;height:86px;margin:0}.student-demo-donut::before{inset:15px}.student-demo-donut strong{font-size:19px}.student-demo-donut small{font-size:9px}.student-demo-legend{max-height:93px}.student-demographic-section{padding:9px}}
+@media(max-width:380px){.student-demo-card{column-gap:6px;padding:9px;grid-template-columns:76px minmax(0,1fr)}.student-demo-donut{width:74px;height:74px}.student-demo-donut::before{inset:12px}.student-demo-legend li{font-size:10px;gap:4px}}
+
 #studentStatusGrades{max-height:56vh;overflow:auto;margin:12px 0}
 #studentStatusGrades details{border:1px solid #d9cbe6;border-radius:8px;margin:5px 0}
 #studentStatusGrades summary{padding:8px 12px;cursor:pointer;background:#f7f2fb;font-weight:700}
@@ -625,7 +649,8 @@ body.class-record-workspace .cr-overview-grid .stat strong{font-size:21px}
 <iframe id="managementFrame" title="UPS System Management" referrerpolicy="same-origin"></iframe>
 </section><nav id="adviserNavigation" class="panel hidden" aria-label="Adviser workspace"><button type="button" id="adviserClassRecord">Class Record</button> <button type="button" id="openValues">Report on Learner’s Observed Values</button><button type="button" id="openAdviserReport">Report Card Preview</button></nav>
 <dialog id="studentStatusDialog" aria-labelledby="studentStatusTitle">
- <h2 id="studentStatusTitle">Student Status</h2>
+ <h2 id="studentStatusTitle">Student Master List</h2>
+ <section class="student-demographic-section" aria-labelledby="studentDemographicTitle"><div class="student-demographic-heading"><h3 id="studentDemographicTitle">Student Demographics</h3><span id="studentDemographicStatus" class="hint" role="status" aria-live="polite"></span></div><div id="studentDemographicCharts" class="student-demographic-charts"></div></section>
  <p class="hint">Check Active to show a student in class records. Uncheck it to hide the student while keeping their records.</p>
  <div id="studentStatusGrades"></div>
  <p id="studentStatusNotice" role="status"></p>
@@ -2049,6 +2074,57 @@ $('saveSubjectAssignments').onclick = async () => {
 const studentStatusDialog=$('studentStatusDialog');
 const studentStatusChanges=new Map();
 let studentStatusBusy=false;
+
+let studentDemographicRequest=0;
+const studentDemographicPalette=['#69349a','#a56ad0','#3778c2','#31a083','#e2a143','#d16079','#285b83','#8059b3','#64b6d0','#b97a42','#548b4e','#d891c5','#7d8ed5','#ca5941','#4d9a94','#c08a3d','#9b4c77','#657aab','#a1a05d'];
+function studentDemographicColor(field,label,index){
+ if(label==='Not recorded')return '#a7a1af';
+ if(field==='arab')return label==='Arab'?'#69349a':'#9f75c8';
+ if(field==='gender')return label==='Male'?'#427fc3':'#bd6da6';
+ return studentDemographicPalette[index%studentDemographicPalette.length];
+}
+function renderStudentDemographics(data){
+ const host=$('studentDemographicCharts'),status=$('studentDemographicStatus');
+ host.replaceChildren();
+ const total=Number(data?.total);
+ if(!Number.isSafeInteger(total)||total<0)throw Error('Invalid demographic summary.');
+ const fields=[['nationality','Nationality'],['arab','Arabs / Non-Arabs'],['gender','Male / Female']];
+ for(const [field] of fields){
+  const rows=data[field];
+  if(!Array.isArray(rows)||rows.some(x=>typeof x.label!=='string'||!Number.isSafeInteger(Number(x.count))||Number(x.count)<=0)||rows.reduce((n,x)=>n+Number(x.count),0)!==total)throw Error('Demographic totals could not be reconciled.');
+ }
+ status.textContent=total.toLocaleString()+(total===1?' active student':' active students')+' · all grades';
+ if(!total){status.textContent='No active students found.';return;}
+ for(const [field,label] of fields){
+  const card=node('div',undefined,'student-demo-card'),heading=node('h4',label),circle=node('div',undefined,'student-demo-donut'),center=node('div'),list=node('ul',undefined,'student-demo-legend');
+  circle.setAttribute('aria-hidden','true');center.append(node('strong',total.toLocaleString()),node('small','Students'));circle.append(center);
+  list.tabIndex=0;list.setAttribute('aria-label',label+' breakdown');
+  let offset=0;const stops=[];
+  data[field].forEach((row,i)=>{
+   const count=Number(row.count),pct=100*count/total,color=studentDemographicColor(field,row.label,i),end=i===data[field].length-1?100:offset+pct;
+   stops.push(color+' '+offset+'% '+end+'%');offset=end;
+   const li=node('li'),swatch=node('span',undefined,'demo-swatch');
+   swatch.style.background=color;swatch.setAttribute('aria-hidden','true');
+   li.append(swatch,node('span',row.label,'demo-label'),node('span',count.toLocaleString()+' · '+pct.toFixed(1)+'%','demo-value'));list.append(li);
+  });
+  circle.style.background='conic-gradient('+stops.join(',')+')';card.append(heading,circle,list);host.append(card);
+ }
+}
+async function loadStudentDemographics(){
+ const request=++studentDemographicRequest,sessionClient=client;
+ $('studentDemographicCharts').replaceChildren();$('studentDemographicStatus').textContent='Loading demographics…';
+ try{
+  const {data,error}=await sessionClient.rpc('ups_admin_student_master_demographics_v1');
+  if(request!==studentDemographicRequest||!studentStatusDialog.open||client!==sessionClient)return;
+  if(error)throw Error(error.message);
+  renderStudentDemographics(data);
+ }catch(error){
+  if(request!==studentDemographicRequest||!studentStatusDialog.open||client!==sessionClient)return;
+  $('studentDemographicCharts').replaceChildren();$('studentDemographicStatus').textContent='Demographic summary unavailable. Reopen the list to retry.';
+ }
+}
+studentStatusDialog.addEventListener('close',()=>{++studentDemographicRequest;$('studentDemographicCharts').replaceChildren();$('studentDemographicStatus').textContent='';});
+
 function renderStudentStatuses(records,expanded=[]){
  const host=$('studentStatusGrades'),grades=new Map();
  host.replaceChildren();
@@ -2094,6 +2170,7 @@ function renderStudentStatuses(records,expanded=[]){
 $('openStudentStatus').onclick=async()=>{
  renderStudentStatuses([]);
  studentStatusDialog.showModal();
+ void loadStudentDemographics();
  studentStatusBusy=true;
  $('closeStudentStatus').disabled=true;
  $('studentStatusNotice').textContent='Loading students…';
@@ -2122,6 +2199,7 @@ $('saveStudentStatus').onclick=async()=>{
   const {data,error}=await client.rpc('ups_admin_student_status_v1',{p_changes:[...studentStatusChanges.values()]});
   if(error)throw error;
   renderStudentStatuses(data,expanded);
+  void loadStudentDemographics();
   $('studentStatusNotice').textContent='Student status saved. Refresh an already-open class record to update its roster.';
  }catch(error){$('studentStatusNotice').textContent='Could not save status. '+error.message;}
  finally{
