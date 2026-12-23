@@ -809,12 +809,13 @@ async function showAuthenticatedReport(){
  if(sub)sub.textContent=previewOnly?'Read-only report cards for your assigned adviser classes. Only approved, finalized grades are shown.':'Only approved and finalized academic grades are displayed. Behaviour is reported separately.';
  $('password').value='';$('login').style.display='none';$('report').style.display='block';
  if(previewOnly){$('class').replaceChildren();await loadCardClasses();return;}
- const c=await db.rpc('ups_my_behaviour_classes_v1');
- if(c.error){$('cardStatus').textContent=c.error.message;return;}
+ const c=await db.rpc('ups_student_report_roster_v1');
+ if(c.error){$('status').textContent=c.error.message;return;}
  $('class').replaceChildren();
- for(const x of c.data){const o=document.createElement('option');o.value=x.class_id;o.textContent='Grade '+x.grade_level+' '+x.section_name;$('class').append(o)}
- $('exportAllGrades').disabled=allGradesBusy||!c.data.length;
- void loadCardClasses();if(c.data.length)await refresh();
+ const classes=(c.data||[]).filter(x=>x.id&&Number(x.grade_level)>=1&&Number(x.grade_level)<=12);
+ for(const x of classes){const o=document.createElement('option');o.value=x.id;o.textContent=x.label;$('class').append(o)}
+ $('exportAllGrades').disabled=allGradesBusy||!classes.length;
+ void loadCardClasses();if(classes.length)await refresh();else $('status').textContent='No active classes available.';
 }
 $('sign').onclick=async()=>{const login=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(login.error){$('loginStatus').textContent=login.error.message;return}await showAuthenticatedReport();};
 $('refresh').onclick=()=>{void refresh();if($('cardClass').value&&$('cardStudent').value)void loadCardPreview();};$('class').onchange=refresh;$('term').onchange=refresh;
