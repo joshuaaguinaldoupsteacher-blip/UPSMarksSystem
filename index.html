@@ -1599,7 +1599,7 @@ function openManagementPage(filename){
  $('embeddedManagement').classList.remove('hidden');
  $('showClassRecords').style.display='';
  for(const b of document.querySelectorAll('[data-manage]'))b.setAttribute('aria-pressed',String(b.dataset.manage===filename));
- const frame=$('managementFrame'),managementUrl=filename+(filename==='attainment-analysis.html'?'?ups_ui=all-subject-attainment-pdf-20261222-v2':filename==='teacher-completion.html'?'?ups_ui=completion-percentages-20261207':filename==='consolidated-grades.html'?'?ups_ui=report-card-v3-20261223':filename==='grade-approvals.html'?'?ups_ui=pending-records-layout-20261223-v2':'?ups_ui=management-layout-20261207');
+ const frame=$('managementFrame'),managementUrl=filename+(filename==='attainment-analysis.html'?'?ups_ui=all-subject-attainment-pdf-20261222-v2':filename==='teacher-completion.html'?'?ups_ui=completion-percentages-20261207':filename==='consolidated-grades.html'?'?ups_ui=report-card-v3-20261223':filename==='grade-approvals.html'?'?ups_ui=pending-accordion-20261223-v3':'?ups_ui=management-layout-20261207');
  frame.title=managedPages[filename];
  if(frame.getAttribute('src')!==managementUrl){
   $('managementLoading').hidden=false;
