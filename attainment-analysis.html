@@ -153,7 +153,7 @@ dialog .tg-head.ups-modal-header{padding:18px 60px 18px 22px;background:#f5edff;
 dialog .tg-head.ups-modal-header .tg-icon{flex:none}
 dialog#teacherGuidelines>.ups-modal-close-anchor,dialog#upsDialog>.ups-modal-close-anchor,dialog.review-dialog>.ups-modal-close-anchor{margin-right:12px;top:10px}
 @media(max-width:600px){dialog .ups-modal-header{gap:8px;padding-right:46px}dialog .tg-head.ups-modal-header{padding:12px 56px 12px 12px;gap:8px}dialog .ups-modal-close-anchor .ups-modal-close{width:34px;height:34px;min-width:34px;min-height:34px;max-width:34px;font-size:25px}}
-</style></head>
+</style><style>body.monitor-read-only #exportSubjectPdf,body.monitor-read-only #exportAllSubjectsPdf{display:none!important}</style></head>
 <body><script>if(window.self!==window.top)document.body.classList.add('management-embedded');</script><main>
 <h1 class="analysis-title"><svg class="heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M5 16V9m5 7V4m5 12v-6m5 6V2"/></svg><span id="analysisTitle">Term Attainment Analysis</span></h1>
 <section class="kpis" id="kpis" aria-label="Attainment summary" hidden>
@@ -542,6 +542,6 @@ async function loadAnalysis(){
 for(const key of ['term','exam','subject'])$(key).onchange=loadAnalysis;
 $('compare').onchange=render;
 $('refresh').onclick=loadAnalysis;
-void loadAnalysis();
+(async()=>{const monitor=await db.rpc('ups_my_monitor_access_v1');document.body.classList.toggle('monitor-read-only',monitor.error||monitor.data===true);void loadAnalysis();})();
 </script>
 </body></html>
