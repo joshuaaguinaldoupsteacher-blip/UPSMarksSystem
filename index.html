@@ -688,8 +688,8 @@ dialog#teacherGuidelines>.ups-modal-close-anchor,dialog#upsDialog>.ups-modal-clo
 </section><nav id="adviserNavigation" class="panel hidden" aria-label="Adviser workspace"><button type="button" id="adviserClassRecord">Class Record</button> <button type="button" id="openValues">Report on Learner’s Observed Values</button><button type="button" id="openAdviserReport">Report Card Preview</button></nav>
 <dialog id="studentStatusDialog" aria-labelledby="studentStatusTitle"><div class="ups-modal-close-anchor"><button type="button" class="secondary ups-modal-close" id="closeStudentStatus" aria-label="Close pop-up">&times;</button></div>
  <div class="ups-modal-header"><h2 id="studentStatusTitle">Student Master List</h2></div>
- <section class="student-demographic-section" aria-labelledby="studentDemographicTitle"><div class="student-demographic-heading"><h3 id="studentDemographicTitle">Student Demographics</h3><div class="student-demographic-controls"><label for="studentDemographicGrade">Grade level</label><select id="studentDemographicGrade"><option value="">All Students</option><option value="1">Grade 1</option><option value="2">Grade 2</option><option value="3">Grade 3</option><option value="4">Grade 4</option><option value="5">Grade 5</option><option value="6">Grade 6</option><option value="7">Grade 7</option><option value="8">Grade 8</option><option value="9">Grade 9</option><option value="10">Grade 10</option><option value="11">Grade 11</option><option value="12">Grade 12</option></select></div><span id="studentDemographicStatus" class="hint" role="status" aria-live="polite"></span></div><div id="studentDemographicCharts" class="student-demographic-charts"></div><aside id="studentDemographicDetails" class="student-demo-detail" aria-labelledby="studentDemoDetailTitle" hidden><div class="student-demo-detail-head"><h4 id="studentDemoDetailTitle"></h4><button type="button" id="closeStudentDemoDetails" aria-label="Collapse student list">Close</button></div><p id="studentDemoDetailStatus" class="hint" role="status" aria-live="polite"></p><div id="studentDemoDetailList" class="student-demo-detail-list"></div></aside></section>
- <p class="hint">Check Active to show a student in class records. Uncheck it to hide the student while keeping their records.</p>
+ <section class="student-demographic-section" aria-labelledby="studentDemographicTitle"><div class="student-demographic-heading"><h3 id="studentDemographicTitle">Student Demographics</h3><div class="student-demographic-controls"><label for="studentDemographicGrade">Grade level</label><select id="studentDemographicGrade"><option value="">All Students</option><option value="KG1">KG1</option><option value="KG2">KG2</option><option value="1">Grade 1</option><option value="2">Grade 2</option><option value="3">Grade 3</option><option value="4">Grade 4</option><option value="5">Grade 5</option><option value="6">Grade 6</option><option value="7">Grade 7</option><option value="8">Grade 8</option><option value="9">Grade 9</option><option value="10">Grade 10</option><option value="11">Grade 11</option><option value="12">Grade 12</option></select></div><span id="studentDemographicStatus" class="hint" role="status" aria-live="polite"></span></div><div id="studentDemographicCharts" class="student-demographic-charts"></div><aside id="studentDemographicDetails" class="student-demo-detail" aria-labelledby="studentDemoDetailTitle" hidden><div class="student-demo-detail-head"><h4 id="studentDemoDetailTitle"></h4><button type="button" id="closeStudentDemoDetails" aria-label="Collapse student list">Close</button></div><p id="studentDemoDetailStatus" class="hint" role="status" aria-live="polite"></p><div id="studentDemoDetailList" class="student-demo-detail-list"></div></aside></section>
+ <p class="hint" id="kgMasterListNote"></p><p class="hint">For Grades 1–12, check Active to show a student in class records. Uncheck it to hide the student while keeping their records. KG students are read-only and excluded from Marks Entry.</p>
  <div id="studentStatusGrades"></div>
  <p id="studentStatusNotice" role="status"></p>
  <button type="button" id="saveStudentStatus" disabled>Save Student Status</button>
@@ -2113,13 +2113,37 @@ const studentStatusDialog=$('studentStatusDialog');
 const studentStatusChanges=new Map();
 let studentStatusBusy=false;
 
-let studentDemographicRequest=0,studentDemoDetailsRequest=0,studentDemoSelectedButton=null;
+let studentDemographicRequest=0,studentDemoDetailsRequest=0,studentDemoSelectedButton=null,kgMasterListPromise=null;
 const studentDemographicPalette=['#69349a','#a56ad0','#3778c2','#31a083','#e2a143','#d16079','#285b83','#8059b3','#64b6d0','#b97a42','#548b4e','#d891c5','#7d8ed5','#ca5941','#4d9a94','#c08a3d','#9b4c77','#657aab','#a1a05d'];
 function studentDemographicColor(field,label,index){
  if(label==='Not recorded')return '#a7a1af';
  if(field==='arab')return label==='Arab'?'#69349a':'#9f75c8';
  if(field==='gender')return label==='Male'?'#427fc3':'#bd6da6';
  return studentDemographicPalette[index%studentDemographicPalette.length];
+}
+function masterListGradeLabel(grade){return grade===null?'All Students':grade==='KG1'||grade==='KG2'?grade:'Grade '+grade;}
+function isMasterListKgGrade(grade){return grade==='KG1'||grade==='KG2';}
+function loadKgMasterList(sessionClient){
+ if(!kgMasterListPromise)kgMasterListPromise=(async()=>{
+  const {data,error}=await sessionClient.rpc('ups_admin_kg_master_list_snapshot_v1');
+  if(error)throw Error(error.message);
+  if(!Array.isArray(data?.students)||data.students.some(x=>!x.read_only||!isMasterListKgGrade(x.grade)||typeof x.name!=='string'||typeof x.section!=='string'))throw Error('Invalid KG roster.');
+  return data;
+ })();
+ return kgMasterListPromise;
+}
+function kgDemoRows(snapshot,grade){
+ return snapshot.students.filter(x=>grade===null||x.grade===grade);
+}
+function kgDemoCategory(student,field){return field==='gender'?student.gender:'Not recorded';}
+function mergeKgDemographics(base,kgRows){
+ const result={total:Number(base.total)+kgRows.length};
+ for(const field of ['nationality','arab','gender']){
+  const counts=new Map(base[field].map(x=>[x.label,Number(x.count)]));
+  for(const student of kgRows){const label=kgDemoCategory(student,field);counts.set(label,(counts.get(label)||0)+1);}
+  result[field]=[...counts].map(([label,count])=>({label,count})).sort((a,b)=>b.count-a.count||a.label.localeCompare(b.label));
+ }
+ return result;
 }
 function renderStudentDemographics(data,grade=null){
  const host=$('studentDemographicCharts'),status=$('studentDemographicStatus');
@@ -2131,7 +2155,7 @@ function renderStudentDemographics(data,grade=null){
   const rows=data[field];
   if(!Array.isArray(rows)||rows.some(x=>typeof x.label!=='string'||!Number.isSafeInteger(Number(x.count))||Number(x.count)<=0)||rows.reduce((n,x)=>n+Number(x.count),0)!==total)throw Error('Demographic totals could not be reconciled.');
  }
- const scope=grade===null?'All Students':'Grade '+grade;
+ const scope=masterListGradeLabel(grade);
  status.textContent=total.toLocaleString()+(total===1?' active student':' active students')+' · '+scope;
  if(!total){status.textContent='No active students found · '+scope;return;}
  for(const [field,label] of fields){
@@ -2172,18 +2196,23 @@ async function toggleStudentDemographicDetails(field,heading,category,grade,butt
  host.classList.add('has-details');studentStatusDialog.classList.add('demographic-details-open');
  panel.scrollIntoView({block:'nearest',inline:'nearest'});
  try{
-  const {data,error}=await sessionClient.rpc('ups_admin_student_demographic_students_v1',{p_grade:grade,p_dimension:field,p_category:category});
+  const [response,snapshot]=await Promise.all([
+   isMasterListKgGrade(grade)?Promise.resolve({data:[],error:null}):sessionClient.rpc('ups_admin_student_demographic_students_v1',{p_grade:grade,p_dimension:field,p_category:category}),
+   loadKgMasterList(sessionClient)
+  ]);
+  const {error}=response;
+  const data=[...kgDemoRows(snapshot,grade).filter(x=>kgDemoCategory(x,field)===category).sort((a,b)=>a.grade.localeCompare(b.grade)||a.name.localeCompare(b.name)).map(x=>({student_name:x.name,grade_level:x.grade})),...(response.data||[])];
   if(request!==studentDemoDetailsRequest||!studentStatusDialog.open||client!==sessionClient)return;
   if(error)throw Error(error.message);
-  if(!Array.isArray(data)||data.some(student=>typeof student.student_name!=='string'||!Number.isInteger(Number(student.grade_level))))throw Error('Invalid student list.');
-  const scope=grade===null?'All Students':'Grade '+grade;
+  if(!Array.isArray(data)||data.some(student=>typeof student.student_name!=='string'||!isMasterListKgGrade(student.grade_level)&&!Number.isInteger(Number(student.grade_level))))throw Error('Invalid student list.');
+  const scope=masterListGradeLabel(grade);
   status.textContent=data.length.toLocaleString()+(data.length===1?' student':' students')+' · '+scope;
   if(!data.length){status.textContent='No active students found · '+scope;return;}
   const header=node('div',undefined,'student-demo-detail-row header');
   header.append(node('span','Student name'),node('span','Grade level'));list.append(header);
   for(const student of data){
    const row=node('div',undefined,'student-demo-detail-row');
-   row.append(node('span',student.student_name),node('span','Grade '+student.grade_level));list.append(row);
+   row.append(node('span',student.student_name),node('span',masterListGradeLabel(student.grade_level)));list.append(row);
   }
  }catch(error){
   if(request!==studentDemoDetailsRequest||!studentStatusDialog.open||client!==sessionClient)return;
@@ -2194,20 +2223,24 @@ $('closeStudentDemoDetails').onclick=()=>closeStudentDemographicDetails(true);
 async function loadStudentDemographics(){
  closeStudentDemographicDetails();
  const request=++studentDemographicRequest,sessionClient=client;
- const selected=$('studentDemographicGrade').value,grade=selected===''?null:Number(selected);
+ const selected=$('studentDemographicGrade').value,grade=selected===''?null:isMasterListKgGrade(selected)?selected:Number(selected);
  $('studentDemographicCharts').replaceChildren();$('studentDemographicStatus').textContent='Loading demographics…';
  try{
-  const {data,error}=await sessionClient.rpc('ups_admin_student_master_demographics_v2',{p_grade:grade});
+  const [response,snapshot]=await Promise.all([
+   isMasterListKgGrade(grade)?Promise.resolve({data:{total:0,nationality:[],arab:[],gender:[]},error:null}):sessionClient.rpc('ups_admin_student_master_demographics_v2',{p_grade:grade}),
+   loadKgMasterList(sessionClient)
+  ]);
+  const {data,error}=response;
   if(request!==studentDemographicRequest||!studentStatusDialog.open||client!==sessionClient)return;
   if(error)throw Error(error.message);
-  renderStudentDemographics(data,grade);
+  renderStudentDemographics(mergeKgDemographics(data,kgDemoRows(snapshot,grade)),grade);
  }catch(error){
   if(request!==studentDemographicRequest||!studentStatusDialog.open||client!==sessionClient)return;
   $('studentDemographicCharts').replaceChildren();$('studentDemographicStatus').textContent='Demographic summary unavailable. Reopen the list to retry.';
  }
 }
 $('studentDemographicGrade').addEventListener('change',()=>{if(studentStatusDialog.open&&client)void loadStudentDemographics();});
-studentStatusDialog.addEventListener('close',()=>{closeStudentDemographicDetails();++studentDemographicRequest;$('studentDemographicCharts').replaceChildren();$('studentDemographicStatus').textContent='';});
+studentStatusDialog.addEventListener('close',()=>{kgMasterListPromise=null;$('kgMasterListNote').textContent='';closeStudentDemographicDetails();++studentDemographicRequest;$('studentDemographicCharts').replaceChildren();$('studentDemographicStatus').textContent='';});
 
 function renderStudentStatuses(records,expanded=[]){
  const host=$('studentStatusGrades'),grades=new Map();
@@ -2224,13 +2257,15 @@ function renderStudentStatuses(records,expanded=[]){
   const group=node('details');
   group.dataset.grade=grade;
   group.open=expanded.includes(String(grade));
-  group.append(node('summary','Grade '+grade));
+  const activeCount=[...sections.values()].flat().filter(x=>x.status==='active').length;
+  group.append(node('summary',masterListGradeLabel(grade)+' · '+activeCount+' active students'));
   for(const [section,students] of sections){
    const fieldset=node('fieldset');
-   fieldset.append(node('legend',section));
+   fieldset.append(node('legend',section+(isMasterListKgGrade(grade)?' · '+students.length+' students':'')));
    for(const student of students){
     const label=node('label'),state=node('span'),toggle=node('input'),caption=node('small');
     const active=student.status==='active';
+    if(student.read_only){label.append(node('strong',student.name),node('small','Active · KG roster'));fieldset.append(label);continue;}
     toggle.type='checkbox';
     toggle.checked=active;
     toggle.disabled=!['active','inactive'].includes(student.status);
@@ -2253,6 +2288,7 @@ function renderStudentStatuses(records,expanded=[]){
 }
 $('openStudentStatus').onclick=async()=>{
  renderStudentStatuses([]);
+ kgMasterListPromise=null;$('kgMasterListNote').textContent='';
  $('studentDemographicGrade').value='';
  studentStatusDialog.showModal();
  void loadStudentDemographics();
@@ -2260,9 +2296,12 @@ $('openStudentStatus').onclick=async()=>{
  $('closeStudentStatus').disabled=true;
  $('studentStatusNotice').textContent='Loading students…';
  try{
-  const {data,error}=await client.rpc('ups_admin_student_status_v1');
+  const [response,snapshot]=await Promise.all([client.rpc('ups_admin_student_status_v1'),loadKgMasterList(client)]);
+  const {data,error}=response;
   if(error)throw error;
-  renderStudentStatuses(data);
+  renderStudentStatuses([...snapshot.students,...data]);
+  const date=snapshot.snapshot_at?new Date(snapshot.snapshot_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Dubai'}):'unavailable';
+  $('kgMasterListNote').textContent='KG roster: '+snapshot.students.length+' active students · read-only snapshot from KG Baseline Tracker ('+date+'). Nationality and Arab classification are not recorded in the KG source.';
   $('studentStatusNotice').textContent=data.length?'Expand a grade to view students.':'No enrollments found.';
  }catch(error){$('studentStatusNotice').textContent=error.message;}
  finally{studentStatusBusy=false;$('closeStudentStatus').disabled=false;}
@@ -2283,7 +2322,8 @@ $('saveStudentStatus').onclick=async()=>{
  try{
   const {data,error}=await client.rpc('ups_admin_student_status_v1',{p_changes:[...studentStatusChanges.values()]});
   if(error)throw error;
-  renderStudentStatuses(data,expanded);
+  const snapshot=await loadKgMasterList(client);
+  renderStudentStatuses([...snapshot.students,...data],expanded);
   void loadStudentDemographics();
   $('studentStatusNotice').textContent='Student status saved. Refresh an already-open class record to update its roster.';
  }catch(error){$('studentStatusNotice').textContent='Could not save status. '+error.message;}
