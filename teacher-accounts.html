@@ -46,7 +46,7 @@ dialog#teacherGuidelines>.ups-modal-close-anchor,dialog#upsDialog>.ups-modal-clo
 <div class="bar"><div><h1>Teacher Account Management</h1><p class="muted">UPS School Marks System · Staff Account Management</p></div><div class="row"><button id="reload" class="secondary">Refresh list</button><button id="signOut" class="secondary">Sign out</button></div></div>
 <div class="panel"><h2>Teacher access</h2><div class="notice">Resetting a teacher's password immediately replaces their previous password. Share the temporary password privately; the teacher must change it at first sign-in. Avoid resetting an account while its owner is working.</div><p id="status" role="status"></p><div class="scroll"><table><thead><tr><th>Teacher</th><th>School email</th><th>Password status</th><th>Action</th></tr></thead><tbody id="teachers"></tbody></table></div></div>
 <div class="panel"><h2>Bulk initial password setup</h2><p class="muted">Super Admin only. Set the same temporary password for all 25 teachers. This immediately invalidates their old passwords and requires each teacher to change the password before accessing grades. Administrator passwords remain unchanged.</p><button type="button" id="bulkResetTeachers">Reset all 25 teachers to shared initial password</button><p id="bulkResetStatus" role="status"></p></div>
-<div id="resultPanel" class="panel hidden"><h2>New temporary password</h2><p id="issuedFor"></p><div class="pass" id="temporaryPassword"></div><div class="row" style="margin-top:12px"><button id="copyPassword">Copy password</button><button class="secondary" id="hidePassword">Hide password</button></div><p class="muted">This password is displayed only in this result. It is not stored by this page. Share it through a private, secure channel.</p></div>
+<div class="panel"><h2>Monitoring Admin accounts</h2><p class="muted">Create the requested read-only accounts. They must change their temporary password on first sign-in.</p><ul id="monitorRequests"></ul><label for="monitorTemporary">Temporary password</label><input type="password" id="monitorTemporary" autocomplete="new-password" minlength="8"><div style="margin-top:12px"><button type="button" id="createMonitoringAccounts" disabled>Create pending Monitoring Admin accounts</button></div><p id="monitorAccountStatus" role="status"></p></div><div id="resultPanel" class="panel hidden"><h2>New temporary password</h2><p id="issuedFor"></p><div class="pass" id="temporaryPassword"></div><div class="row" style="margin-top:12px"><button id="copyPassword">Copy password</button><button class="secondary" id="hidePassword">Hide password</button></div><p class="muted">This password is displayed only in this result. It is not stored by this page. Share it through a private, secure channel.</p></div>
 <p class="muted standalone-nav"><a href="index.html">Return to UPS class records</a></p>
 </section></main>
 <dialog id="accountConfirm" style="border:1px solid #dfcfe9;border-radius:17px;padding:24px;width:min(460px,92vw);box-shadow:0 24px 70px #24113455;color:#39264a"><div class="ups-modal-close-anchor"><button type="button" class="secondary ups-modal-close" id="accountClose" aria-label="Close pop-up">&times;</button></div><div class="ups-modal-header"><h2 style="color:#5b2a83;margin-top:0">Confirm account action</h2></div><p id="accountConfirmMessage" style="white-space:pre-wrap;line-height:1.6"></p><div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px"><button type="button" id="accountCancel" class="secondary">Cancel</button><button type="button" id="accountProceed">Continue</button></div></dialog><script type="module">
@@ -55,11 +55,37 @@ const PROJECT_URL='https://gbrxtfrpthcgbfluriod.supabase.co';
 const PUBLISHABLE_KEY='sb_publishable_vI2aQgqrBcWqwGcpkATnlA_fUZT4GaK';
 const supabase=createClient(PROJECT_URL,PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const $=id=>document.getElementById(id);
-let temporary='';
+let temporary='',monitorRequests=[];
 const tell=(id,msg,error=false)=>{const el=$(id);el.textContent=msg;el.className=error?'error':'muted'};
 function hideResult(){temporary='';$('temporaryPassword').textContent='';$('resultPanel').classList.add('hidden')}
 async function currentSession(){const {data,error}=await supabase.auth.getSession();if(error||!data.session)throw Error('Session expired. Please sign in again.');return data.session}
+async function loadMonitorRequests(){
+ const {data,error}=await supabase.rpc('ups_monitor_account_requests_v1');
+ $('monitorRequests').replaceChildren();monitorRequests=error?[]:(data||[]);
+ for(const row of monitorRequests){const li=document.createElement('li');li.textContent=row.name+' · '+row.email+' — '+(row.created?'Created':'Pending creation');$('monitorRequests').append(li);}
+ $('createMonitoringAccounts').disabled=!!error||!monitorRequests.some(x=>!x.created);
+ if(error)tell('monitorAccountStatus',error.message,true);
+}
+$('createMonitoringAccounts').onclick=async()=>{
+ const pending=monitorRequests.filter(x=>!x.created),password=$('monitorTemporary').value;
+ if(password.length<8||password.length>128){tell('monitorAccountStatus','Enter a temporary password of 8–128 characters.',true);return;}
+ if(!pending.length)return;
+ if(!await askAccountAction('Create '+pending.length+' read-only Monitoring Admin accounts? Each must change the temporary password before access.'))return;
+ $('createMonitoringAccounts').disabled=true;$('monitorTemporary').value='';
+ let messages=[];
+ try{
+ const session=await currentSession();
+ for(const item of pending){
+ const response=await fetch(PROJECT_URL+'/functions/v1/ups-password-manager',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,apikey:PUBLISHABLE_KEY,'Content-Type':'application/json'},body:JSON.stringify({action:'create_monitor_admin',name:item.name,email:item.email,temporary_password:password})});
+ const body=await response.json().catch(()=>({}));
+ messages.push(item.name+': '+(response.ok&&body.success?'Created':(body.error||'Could not create')));
+ }
+ }catch(e){messages.push(e.message);}
+ tell('monitorAccountStatus',messages.join(' · '),false);
+ await loadMonitorRequests();
+};
 async function loadTeachers(){
+void loadMonitorRequests();
 hideResult();$('teachers').replaceChildren();tell('status','Loading authorized teacher accounts…');
 try{
  await currentSession();
