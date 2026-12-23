@@ -139,6 +139,19 @@ main,.management-embedded main{max-width:1600px;margin:auto}
 .progress-result{font-size:12px;font-weight:700;padding-top:5px;color:#5b4370}
 .progress-result.up{color:#16734e}.progress-result.down{color:#ba2842}
 @media(max-width:480px){.trend-switch{width:100%;display:grid;grid-template-columns:1fr 1fr}.trend-switch button{font-size:12px;padding:8px 5px}}
+</style><style id="ups-sticky-dialog-controls">
+/* Keep the dialog title and close control visible within the scrolling dialog. */
+dialog .ups-modal-header{position:sticky;top:0;z-index:20;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-width:0;background:#fff;padding:8px 0 10px;margin:0 0 8px;border-bottom:1px solid #e8dcef;flex:0 0 auto}
+dialog .ups-modal-header>h2,dialog .ups-modal-header>div:first-child>h2{min-width:0;margin:0;overflow-wrap:anywhere}
+dialog .ups-modal-header .ups-modal-close{flex:0 0 auto;align-self:flex-start;margin:0 0 0 auto;padding:8px 12px;min-height:36px;width:auto;max-width:100%;border:1px solid #dfd0ed;border-radius:9px;background:#eee5f7;color:#53257a;font-size:13px;font-weight:700;line-height:1.3;white-space:nowrap;cursor:pointer;box-shadow:none}
+dialog .ups-modal-header .ups-modal-close:hover:not(:disabled){background:#e1d0f0;color:#432060}
+dialog .ups-modal-header .ups-modal-close:focus-visible{outline:2px solid #8b57b8;outline-offset:2px}
+dialog .ups-modal-header .ups-modal-close:disabled{opacity:.55;cursor:not-allowed}
+dialog .ups-modal-header form{margin:0;flex:none}
+dialog .tg-head.ups-modal-header{padding:18px 22px;background:#f5edff;margin:0;align-items:center}
+dialog .tg-head.ups-modal-header .tg-icon{flex:none}
+dialog .tg-head.ups-modal-header .ups-modal-close{align-self:flex-start}
+@media(max-width:600px){dialog .ups-modal-header{gap:8px}dialog .ups-modal-header .ups-modal-close{padding:7px 10px;font-size:12px}dialog .tg-head.ups-modal-header{padding:12px;gap:8px}}
 </style></head>
 <body><script>if(window.self!==window.top)document.body.classList.add('management-embedded');</script><main>
 <h1 class="analysis-title"><svg class="heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M5 16V9m5 7V4m5 12v-6m5 6V2"/></svg><span id="analysisTitle">Term Attainment Analysis</span></h1>
@@ -179,7 +192,7 @@ main,.management-embedded main{max-width:1600px;margin:auto}
 </section>
 </main>
 <dialog id="students" aria-labelledby="detailTitle">
-<div class="dialog-title"><h2 id="detailTitle"></h2><form method="dialog"><button class="action">Close</button></form></div>
+<div class="dialog-title ups-modal-header"><h2 id="detailTitle"></h2><form method="dialog"><button type="submit" class="action ups-modal-close">Close</button></form></div>
 <p class="meta" id="detailCount"></p><div class="summaries" id="summaries"></div>
 <div class="scroll"><table><thead><tr><th scope="col">Student</th><th scope="col">Section</th><th scope="col">Score %</th><th scope="col">Subjects scored</th><th scope="col">Nationality</th><th scope="col">Arab / Non-Arab</th><th scope="col">Gender</th></tr></thead><tbody id="studentRows"></tbody></table></div>
 </dialog>
