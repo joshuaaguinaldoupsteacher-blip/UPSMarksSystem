@@ -52,9 +52,14 @@
 #studentStatusDialog.demographic-details-open{width:100%}.student-demographic-section{margin:0}.student-demo-legend{max-height:240px}.student-demo-detail-list{max-height:380px}
 @media(min-width:741px) and (max-width:1100px){#studentDemographicCharts.has-details{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #accessNotice{padding:18px;border:1px solid #e6daef;border-radius:13px;background:#f9f5fd}#accessNotice h2{color:#53257a;font-size:18px;margin:0 0 8px}#accessNotice p{margin:0 0 12px}.access-actions{display:flex;flex-wrap:wrap;gap:8px}.access-actions a,.access-actions button{display:inline-block;padding:9px 12px;border:1px solid #69349a;border-radius:8px;background:white;color:#53257a;font-weight:650;text-decoration:none}.access-actions a{background:#69349a;color:white}.data-note{margin:10px 4px;color:#756680;font-size:12px}
+ .grade-student-section{margin-top:12px}.grade-student-rows{overflow:auto;max-height:360px;background:white;border-radius:9px}.grade-student-row{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(75px,auto);align-items:start;gap:10px;padding:9px 12px;border-bottom:1px solid #ede6f3;color:#39294b;font-size:13px}.grade-student-row span:nth-child(2){overflow-wrap:anywhere}.grade-student-row span:last-child{text-align:right;white-space:nowrap}.grade-student-row.header{position:sticky;top:0;background:#eee3f8;color:#53257a;font-weight:700;z-index:1}.grade-student-rows:empty{display:none}
+@media(max-width:480px){.grade-student-row{grid-template-columns:26px minmax(0,1fr) auto;gap:7px;padding:8px;font-size:12px}}
 </style></head><body>
 <div id="accessNotice" role="status"><h2>Checking Marks Entry access…</h2><p id="accessMessage">Verifying your existing school session.</p><div class="access-actions" id="accessActions" hidden><a href="./" target="_blank" rel="noopener">Sign in to Marks Entry</a><button id="retryAccess" type="button">Retry</button></div></div>
-<main id="studentStatusDialog" hidden><section class="student-demographic-section" aria-labelledby="studentDemographicTitle"><div class="student-demographic-heading"><h3 id="studentDemographicTitle">Student Demographics</h3><div class="student-demographic-controls"><label for="studentDemographicGrade">Grade level</label><select id="studentDemographicGrade"><option value="">All Students</option><option value="KG1">KG1</option><option value="KG2">KG2</option><option value="1">Grade 1</option><option value="2">Grade 2</option><option value="3">Grade 3</option><option value="4">Grade 4</option><option value="5">Grade 5</option><option value="6">Grade 6</option><option value="7">Grade 7</option><option value="8">Grade 8</option><option value="9">Grade 9</option><option value="10">Grade 10</option><option value="11">Grade 11</option><option value="12">Grade 12</option></select></div><span id="studentDemographicStatus" class="hint" role="status" aria-live="polite"></span></div><div id="studentDemographicCharts" class="student-demographic-charts"></div><aside id="studentDemographicDetails" class="student-demo-detail" aria-labelledby="studentDemoDetailTitle" hidden><div class="student-demo-detail-head"><h4 id="studentDemoDetailTitle"></h4><button type="button" id="closeStudentDemoDetails" aria-label="Collapse student list">Close</button></div><p id="studentDemoDetailStatus" class="hint" role="status" aria-live="polite"></p><div id="studentDemoDetailList" class="student-demo-detail-list"></div></aside></section><p class="data-note">Active students only. KG nationality and Arab classification are shown as “Not recorded” where unavailable in the KG source.</p></main>
+<main id="studentStatusDialog" hidden><section class="student-demographic-section" aria-labelledby="studentDemographicTitle"><div class="student-demographic-heading"><h3 id="studentDemographicTitle">Student Demographics</h3><div class="student-demographic-controls"><label for="studentDemographicGrade">Grade level</label><select id="studentDemographicGrade"><option value="">All Students</option><option value="KG1">KG1</option><option value="KG2">KG2</option><option value="1">Grade 1</option><option value="2">Grade 2</option><option value="3">Grade 3</option><option value="4">Grade 4</option><option value="5">Grade 5</option><option value="6">Grade 6</option><option value="7">Grade 7</option><option value="8">Grade 8</option><option value="9">Grade 9</option><option value="10">Grade 10</option><option value="11">Grade 11</option><option value="12">Grade 12</option></select></div><span id="studentDemographicStatus" class="hint" role="status" aria-live="polite"></span></div><div id="studentDemographicCharts" class="student-demographic-charts"></div><aside id="studentDemographicDetails" class="student-demo-detail" aria-labelledby="studentDemoDetailTitle" hidden><div class="student-demo-detail-head"><h4 id="studentDemoDetailTitle"></h4><button type="button" id="closeStudentDemoDetails" aria-label="Collapse student list">Close</button></div><p id="studentDemoDetailStatus" class="hint" role="status" aria-live="polite"></p><div id="studentDemoDetailList" class="student-demo-detail-list"></div></aside></section><section id="gradeStudentList" class="student-demographic-section grade-student-section" aria-labelledby="gradeStudentTitle" hidden>
+<div class="student-demographic-heading"><h3 id="gradeStudentTitle">Students</h3><span id="gradeStudentCount" class="hint" role="status" aria-live="polite"></span></div>
+<div id="gradeStudentRows" class="grade-student-rows"></div>
+</section><p class="data-note">Active students only. KG nationality and Arab classification are shown as “Not recorded” where unavailable in the KG source.</p></main>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const PROJECT_URL = 'https://gbrxtfrpthcgbfluriod.supabase.co';
@@ -171,10 +176,45 @@ async function toggleStudentDemographicDetails(field,heading,category,grade,butt
  }
 }
 $('closeStudentDemoDetails').onclick=()=>closeStudentDemographicDetails(true);
+function resetGradeStudentList(grade=null){
+ const section=$('gradeStudentList');
+ $('gradeStudentRows').replaceChildren();$('gradeStudentCount').textContent='';
+ section.hidden=grade===null;
+ if(grade!==null){$('gradeStudentTitle').textContent=masterListGradeLabel(grade)+' · Students';$('gradeStudentCount').textContent='Loading active students…';}
+}
+async function loadGradeStudentList(grade,data,snapshot,request,sessionClient){
+ if(grade===null)return;
+ const valid=()=>request===studentDemographicRequest&&authorized&&client===sessionClient;
+ try{
+  let rows;
+  if(isMasterListKgGrade(grade)){
+    rows=kgDemoRows(snapshot,grade).map(x=>({student_name:x.name,grade_level:x.grade}));
+  }else{
+    // The existing gender breakdown is exhaustive. Use the existing protected,
+    // grade-scoped category RPC for each bucket, never fetch an all-school roster.
+    const groups=data.gender;
+    const responses=await Promise.all(groups.map(g=>sessionClient.rpc('ups_admin_student_demographic_students_v1',{p_grade:grade,p_dimension:'gender',p_category:g.label})));
+    if(!valid())return;
+    if(responses.some((r,i)=>r.error||!Array.isArray(r.data)||r.data.length!==Number(groups[i].count)))throw Error('Grade roster could not be reconciled.');
+    rows=responses.flatMap(r=>r.data);
+  }
+  if(!valid())return;
+  if(!Array.isArray(rows)||rows.length!==Number(data.total)||rows.some(x=>typeof x.student_name!=='string'||String(x.grade_level)!==String(grade)))throw Error('Invalid grade roster.');
+  rows.sort((a,b)=>a.student_name.localeCompare(b.student_name,undefined,{sensitivity:'base'}));
+  $('gradeStudentCount').textContent=rows.length.toLocaleString()+(rows.length===1?' active student':' active students');
+  if(!rows.length){$('gradeStudentCount').textContent='No active students found.';return;}
+  const host=$('gradeStudentRows'),header=node('div',undefined,'grade-student-row header');
+  header.append(node('span','#'),node('span','Student name'),node('span','Grade level'));host.append(header);
+  const fragment=document.createDocumentFragment();
+  rows.forEach((student,i)=>{const row=node('div',undefined,'grade-student-row');row.append(node('span',String(i+1)),node('span',student.student_name),node('span',masterListGradeLabel(student.grade_level)));fragment.append(row);});
+  host.append(fragment);
+ }catch(e){if(valid()){$('gradeStudentRows').replaceChildren();$('gradeStudentCount').textContent='Student list unavailable. Change grade or reopen to retry.';}}
+}
 async function loadStudentDemographics(){
  closeStudentDemographicDetails();
  const request=++studentDemographicRequest,sessionClient=client;
  const selected=$('studentDemographicGrade').value,grade=selected===''?null:isMasterListKgGrade(selected)?selected:Number(selected);
+ resetGradeStudentList(grade);
  $('studentDemographicCharts').replaceChildren();$('studentDemographicStatus').textContent='Loading demographics…';
  try{
   const [response,snapshot]=await Promise.all([
@@ -184,17 +224,20 @@ async function loadStudentDemographics(){
   const {data,error}=response;
   if(request!==studentDemographicRequest||!authorized||client!==sessionClient)return;
   if(error)throw Error(error.message);
-  renderStudentDemographics(mergeKgDemographics(data,kgDemoRows(snapshot,grade)),grade);
+  const merged=mergeKgDemographics(data,kgDemoRows(snapshot,grade));
+  renderStudentDemographics(merged,grade);
+  void loadGradeStudentList(grade,merged,snapshot,request,sessionClient);
  }catch(error){
   if(request!==studentDemographicRequest||!authorized||client!==sessionClient)return;
   $('studentDemographicCharts').replaceChildren();$('studentDemographicStatus').textContent='Demographic summary unavailable. Reopen the list to retry.';
+  if(grade!==null)$('gradeStudentCount').textContent='Student list unavailable. Reopen the list to retry.';
  }
 }
 $('studentDemographicGrade').addEventListener('change',()=>{if(authorized&&client)void loadStudentDemographics();});
 
 function deny(message){
  authorized=false;currentUser=null;++accessVersion;++studentDemographicRequest;kgMasterListPromise=null;
- closeStudentDemographicDetails();$('studentDemographicCharts').replaceChildren();$('studentDemographicStatus').textContent='';
+ closeStudentDemographicDetails();resetGradeStudentList();$('studentDemographicCharts').replaceChildren();$('studentDemographicStatus').textContent='';
  studentStatusDialog.hidden=true;$('accessNotice').hidden=false;$('accessNotice').querySelector('h2').textContent='School account required';$('accessMessage').textContent=message;$('accessActions').hidden=false;
 }
 async function verify(){
