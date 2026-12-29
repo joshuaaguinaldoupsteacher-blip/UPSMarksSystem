@@ -880,7 +880,7 @@ function generalFloatingRecordStatus(typing=null){
    const setting=rec.settings[slot.code],old=saved.get(slot.code);
    const active=isMape()?!!setting.used:slotIsFixed(slot)||!!setting.used;
    if(!old&&slotIsFixed(slot)&&String(setting.max??'').trim()==='')continue;
-   if(active!==(old!=null&&old.active!==false)||(active&&Number(setting.max)!==Number(old?.max_score)))headers++;
+   if(active!==(old!=null&&old.active!==false&&old.assessment_active!==false)||(active&&Number(setting.max)!==Number(old?.max_score)))headers++;
   }
  }
  if(typing&&typing.value!==typing.dataset.gridBaseline){
@@ -2812,7 +2812,7 @@ async function saveEntireClassRecord(){
  const pending=currentPending(),bPending=behaviourPending(),scoreEntries=Object.entries(pending),behEntries=Object.entries(bPending);
  const wanted=buildSlots();
  const current=new Map(savedAssessments.filter(a=>!isMape()||a.mape_component_code===component).map(a=>[a.assessment_code,a]));
- const changed=slots.some(s=>{const now=wanted[s.code],old=current.get(s.code),active=!!now.active;return old? ((old.active!==false)!==active||(active&&Number(old.max_score)!==Number(now.max_score))) : active;});
+ const changed=slots.some(s=>{const now=wanted[s.code],old=current.get(s.code),active=!!now.active;return old? ((old.active!==false&&old.assessment_active!==false)!==active||(active&&Number(old.max_score)!==Number(now.max_score))) : active;});
  if(!changed&&!scoreEntries.length&&!behEntries.length){message('status',skipped?'Empty unused assessment columns were unchecked. No other changes to save.':'No unsaved changes. Your last saved record is already stored in Supabase.');return;}
  if(!await upsConfirm((skipped?'Completely empty new columns will remain unchecked. ':'')+'Save this class record now? '+scoreEntries.length+' academic score changes ('+scoreEntries.filter(([,item])=>item.score===null).length+' cleared) and '+behEntries.length+' Behaviour changes ('+behEntries.filter(([,value])=>value===null).length+' cleared) are pending. Blank previously saved cells will be deleted.'))return;
  btn.disabled=true;message('status','Saving class record…');
@@ -3570,7 +3570,7 @@ function currentRecordDirty(){
   if(Object.keys(pendingScores[prefix+component]||{}).length)return true;
   const rec=localRecords[prefix+component];if(!rec||failedLoad||busy)continue;
   const saved=new Map(savedAssessments.filter(a=>!isMape()||a.mape_component_code===component).map(a=>[a.assessment_code,a]));
-  for(const slot of slots){const setting=rec.settings[slot.code],old=saved.get(slot.code),active=isMape()?!!setting.used:slotIsFixed(slot)||!!setting.used;if(!old&&slotIsFixed(slot)&&String(setting.max??'').trim()==='')continue;if(active!==(old!=null&&old.active!==false)||(active&&Number(setting.max)!==Number(old?.max_score)))return true;}
+  for(const slot of slots){const setting=rec.settings[slot.code],old=saved.get(slot.code),active=isMape()?!!setting.used:slotIsFixed(slot)||!!setting.used;if(!old&&slotIsFixed(slot)&&String(setting.max??'').trim()==='')continue;if(active!==(old!=null&&old.active!==false&&old.assessment_active!==false)||(active&&Number(setting.max)!==Number(old?.max_score)))return true;}
  }
  const focused=document.activeElement;
  return !!(focused?.matches('#recordPanel input[data-grid-cell]')&&focused.value!==focused.dataset.gridBaseline);
