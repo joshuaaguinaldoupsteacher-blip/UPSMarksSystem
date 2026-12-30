@@ -1,0 +1,51 @@
+/* UPS print-only certification templates. Values are supplied by the authorized read-only RPC. */
+(function(root){
+'use strict';
+const escape=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const term=t=>String(t||'').replace('TERM_','Term ');
+const val=v=>v==null?'':escape(v);
+const chunks=(arr,n)=>{let out=[];for(let i=0;i<arr.length;i+=n)out.push(arr.slice(i,i+n));return out.length?out:[[]]};
+const label=r=>r.subject+(r.group_name?' – '+r.group_name:'');
+const fmtDate=d=>{try{return new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dubai'}).format(new Date(d));}catch{return '—'}};
+const header=(data,title,subtitle,logo,ref,page,total)=>'<header><img class="logo" src="'+escape(logo)+'" alt="UPS logo"><div><h1>UNIVERSAL PHILIPPINE SCHOOL</h1><div class="location">Al Ain, United Arab Emirates</div><h2>'+escape(title)+'</h2></div><div class="docref"><b>'+escape(ref)+'</b><br>'+escape(fmtDate(data.generated_at))+'<br>Page '+page+' / '+total+'</div></header><div class="meta"><b>Grade '+escape(data.grade)+' · '+escape(data.section)+'</b><span>SY '+escape(data.school_year)+'</span><span>'+escape(subtitle)+'</span></div>';
+const sig=(role,name)=>'<div class="sig"><div class="space"></div><div class="line"></div><b>'+escape(name||'')+'</b><small>'+escape(role)+' · Signature over printed name</small><small>Date: __________________</small></div>';
+const footer=(message,signers)=>'<div class="cert"><b>Certification:</b> '+escape(message)+'</div><div class="signatures">'+signers.join('')+'</div>';
+const th=(v,cls='')=>'<th class="'+cls+'">'+escape(v)+'</th>';
+const td=(v,cls='')=>'<td class="'+cls+'">'+val(v)+'</td>';
+const names=(students)=>students.map(s=>({id:s.id,name:s.name,esis:s.esis}));
+const grade=(s,t)=>s?.grades?.[t]??null;
+const rowStudent=(s,i)=>td(i+1,'num')+td(s.name,'student');
+function build(type,data,logo){
+ if(!data||!Array.isArray(data.records))throw Error('No authorized data returned');
+ const portrait=type==='summary'||type==='checklist';const records=data.records,rec=records[0];
+ const title={detail:'OFFICIAL SUBJECT CLASS RECORD',summary:'SUBJECT TERM GRADES SUMMARY',consolidated:'CONSOLIDATED CLASS GRADES VERIFICATION SHEET',checklist:'CLASS MARKS VERIFICATION MONITORING CHECKLIST'}[type];if(!title)throw Error('Unknown document');
+ const ref='UPS-'+({detail:'CR',summary:'TS',consolidated:'CV',checklist:'MC'}[type])+'-'+String(data.reference||'SAMPLE');
+ const pages=[];
+ if(type==='detail'){
+  if(!rec||!rec.approved||!rec.students?.length||!rec.assessments?.length)throw Error('An approved class record with saved assessments is required.');
+  // Keep assessment columns legible; split wide records instead of shrinking.
+  const cols=chunks(rec.assessments,12),students=chunks(rec.students,15);
+  for(const [ci,assess] of cols.entries())for(const [ri,rows] of students.entries()){
+   const body='<div class="sub"><b>Subject: '+escape(label(rec))+'</b><span>Teacher: '+escape(rec.teacher||'Not assigned')+'</span><span>Approved: '+escape(fmtDate(rec.approved_at))+'</span></div><p class="note">Raw marks / perfect scores · Assessment block '+(ci+1)+' of '+cols.length+' · Student block '+(ri+1)+' of '+students.length+'.</p><table><thead><tr>'+th('#','num')+th('Student Name','student')+assess.map(a=>'<th>'+escape(a.label||a.code)+'<small>/ '+escape(a.max)+'</small></th>').join('')+th('Term Grade')+'</tr></thead><tbody>'+rows.map((s,i)=>'<tr>'+rowStudent(s,ri*15+i)+assess.map(a=>td(s.scores?.[a.id])).join('')+td(grade(s,data.term),'grade')+'</tr>').join('')+'</tbody></table>'+footer('We certify that these marks have been checked against the original assessments and the approved class record.',[sig('Subject Teacher',rec.teacher),sig('Department Head',rec.head)]);
+   pages.push(body);
+  }
+ }else if(type==='summary'){
+  if(!rec||!rec.students?.length)throw Error('No eligible students in this subject.');
+  for(const [ri,rows] of chunks(rec.students,20).entries())pages.push('<div class="sub"><b>Subject: '+escape(label(rec))+'</b><span>Teacher: '+escape(rec.teacher||'Not assigned')+'</span></div><p class="note">Only approved and finalized term grades appear. A blank indicates an unavailable approved grade.</p><table><thead><tr>'+th('#','num')+th('Student Name','student')+['Term 1','Term 2','Term 3'].map(x=>th(x)).join('')+'</tr></thead><tbody>'+rows.map((s,i)=>'<tr>'+rowStudent(s,ri*20+i)+['TERM_1','TERM_2','TERM_3'].map(t=>td(grade(s,t),'grade')).join('')+'</tr>').join('')+'</tbody></table>'+footer('I confirm that the approved term grades shown agree with the official subject class records.',[sig('Subject Teacher',rec.teacher)]));
+ }else if(type==='consolidated'){
+  if(!records.length||!data.students?.length)throw Error('No eligible subjects or students.');
+  const cols=chunks(records,6),students=chunks(data.students,14);
+  for(const [ci,subjects] of cols.entries())for(const [ri,rows] of students.entries()){
+   const maps=subjects.map(r=>new Map(r.students.map(s=>[s.id,s])));
+   pages.push('<p class="note">Subject block '+(ci+1)+' of '+cols.length+' · Student block '+(ri+1)+' of '+students.length+'. Blank = grade not approved/finalized; dash = student not enrolled in subject/group. Do not sign an incomplete column.</p><table class="consolidated"><thead><tr>'+th('#','num')+th('Student Name','student')+subjects.map(r=>th(label(r))).join('')+'</tr></thead><tbody>'+rows.map((s,i)=>'<tr>'+rowStudent(s,ri*14+i)+subjects.map((r,j)=>td(maps[j].has(s.id)?grade(maps[j].get(s.id),data.term):'—','grade')).join('')+'</tr>').join('')+'</tbody><tfoot><tr><th colspan="2">Subject teacher</th>'+subjects.map(r=>td(r.teacher||'Unassigned','teacher')).join('')+'</tr><tr><th colspan="2">Signature / Date</th>'+subjects.map(r=>'<td class="signcell">'+(r.approved?'<div class="line"></div><small>Date: __________</small>':'<small>Pending approval</small>')+'</td>').join('')+'</tr></tfoot></table><div class="cert"><b>Certification:</b> Each subject teacher signing confirms that the student grades in their column agree with the approved subject class record. Do not sign columns with missing grades.</div>');
+  }
+ }else{
+  if(!records.length)throw Error('No eligible subjects.');
+  for(const rows of chunks(records,16))pages.push('<p class="note">Each subject teacher confirms the consolidated grades against the signed approved class record. Check only after verification is complete.</p><table class="checklist"><thead><tr>'+th('Subject / group')+th('Assigned teacher')+th('Approval')+th('Verified')+th('Date')+th('Signature')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+td(label(r),'subject')+td(r.teacher||'Unassigned','teacher')+td(r.approved?'Approved':'Pending','approval')+'<td><span class="checkbox"></span></td><td class="write"></td><td class="write"></td></tr>').join('')+'</tbody></table>'+footer('We confirm that all required subject records have been verified before marks release. Incomplete or unsigned entries must be resolved.',[sig('Class Adviser',data.adviser),sig('Academic Supervisor','')]));
+ }
+ const subtitle=type==='summary'?'Terms 1–3':term(data.term);
+ return '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>'+escape(title)+'</title><style>@page{size:A4 '+(portrait?'portrait':'landscape')+';margin:10mm}*{box-sizing:border-box}body{margin:0;background:#fff;color:#23202b;font-family:Helvetica,Arial,sans-serif;font-size:10pt;line-height:1.28;print-color-adjust:exact;-webkit-print-color-adjust:exact}section.sheet{break-after:page;page-break-after:always}section.sheet:last-child{break-after:auto;page-break-after:auto}header{display:grid;grid-template-columns:17mm 1fr 42mm;align-items:center;gap:3mm;border-bottom:2pt solid #592882;padding:0 0 3mm;margin-bottom:3mm}.logo{width:16mm;height:16mm;object-fit:contain}.location{color:#6a5a77;font-size:9pt;letter-spacing:.1mm}h1{font-size:13pt;line-height:1.1;color:#3d1b61;margin:0 0 1mm;font-weight:700}h2{font-size:12pt;color:#592882;margin:2mm 0 0;line-height:1.15}.docref{text-align:right;font-size:7.5pt;color:#64586f;overflow-wrap:anywhere}.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2mm;background:#eee7f7;border:1px solid #cbb8df;padding:2mm 3mm;border-radius:1mm;color:#3d1b61;margin-bottom:3mm}.sub{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2mm;font-size:9pt;margin:2mm 0}.note{font-size:8.5pt;color:#65576f;margin:2mm 0 3mm}table{width:100%;border-collapse:collapse;table-layout:fixed;break-inside:auto}th,td{border:1px solid #bdb2cb;padding:1.5mm 1mm;text-align:center;vertical-align:middle;font-size:8.5pt;overflow-wrap:anywhere}th{background:#e9dff4;color:#3d1b61;font-weight:700}th small{display:block;font-size:7pt;color:#64586f;margin-top:.4mm}.student{text-align:left;width:'+ (portrait?'48%':'27%')+'}.num{width:7mm}.grade{font-weight:700}.teacher{font-size:8pt;white-space:normal}.signcell{height:16mm;vertical-align:bottom}.signcell small{font-size:7pt}.cert{font-size:8.5pt;padding:2.5mm 3mm;background:#f5f0fa;border-left:2pt solid #7847a2;margin-top:4mm;break-inside:avoid}.signatures{display:flex;gap:12mm;justify-content:center;margin:2mm 0 0;break-inside:avoid}.sig{flex:1;max-width:80mm;text-align:center;min-width:0}.sig .space{height:9mm}.line{border-bottom:1px solid #5f546a;min-width:10mm}.sig b{display:block;margin:1mm 0;font-size:9pt;min-height:3mm}.sig small{display:block;font-size:8pt}.checklist th:nth-child(1){width:25%}.checklist th:nth-child(2){width:22%}.checklist th:nth-child(3){width:13%}.checklist th:nth-child(4){width:9%}.checklist th:nth-child(5){width:13%}.checklist td{height:9mm}.checklist .subject,.checklist .teacher{text-align:left}.checkbox{display:inline-block;border:1px solid #6d6078;width:3.5mm;height:3.5mm}.write{min-width:12mm}.consolidated .student{width:23%}.consolidated th,.consolidated td{font-size:8pt}tr{break-inside:avoid}thead{display:table-header-group}tfoot{display:table-row-group}</style></head><body>'+pages.map((body,i)=>'<section class="sheet">'+header(data,title,subtitle,logo,ref,i+1,pages.length)+body+'</section>').join('')+'</body></html>';
+}
+root.UPSCertPrint={build};
+if(typeof module==='object'&&module.exports)module.exports={build};
+})(typeof globalThis!=='undefined'?globalThis:window);
